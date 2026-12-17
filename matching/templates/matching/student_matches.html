@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Напарники для {{ seeker.name }}</title>
+</head>
+<body>
+  <p><a href="{% url 'student_list' %}">← Все ученики</a></p>
+  <h1>Напарники для: {{ seeker.name }}</h1>
+  <p>
+    {{ seeker.grade }} класс, {{ seeker.school }}, {{ seeker.format }}, рейтинг {{ seeker.rating }}<br>
+    Может помочь: {% for k in seeker.can_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}<br>
+    Ищет помощь: {% for k in seeker.need_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}
+  </p>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <tr>
+      <th>Баллы</th><th>Имя</th><th>Класс</th><th>Школа</th><th>Формат</th>
+      <th>Рейтинг</th><th>Поможет тебе</th><th>Ты поможешь ему</th><th>Удобное время</th>
+    </tr>
+    {% for m in matches %}
+    <tr>
+      <td>{{ m.score }}</td>
+      <td>{{ m.student.name }}</td>
+      <td>{{ m.student.grade }}</td>
+      <td>{{ m.student.school }}</td>
+      <td>{{ m.student.format }}</td>
+      <td>{{ m.student.rating }}</td>
+      <td>{{ m.they_help|join:", " }}</td>
+      <td>{{ m.you_help|join:", "|default:"—" }}</td>
+      <td>{{ m.student.available_days }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9">Подходящих напарников не найдено.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

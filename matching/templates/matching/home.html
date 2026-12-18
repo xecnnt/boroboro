@@ -64,7 +64,7 @@
     {% for subj in m.you_help %}<span class="chip need">{{ subj }}</span>{% endfor %}
   </div>
   {% endif %}
-  <button type="button" disabled title="Скоро">Предложить встречу (скоро)</button>
+  <a class="btn" href="{% url 'request_create' m.student.id %}">Предложить встречу</a>
 </section>
 {% empty %}
 <p class="muted">Подходящих напарников не найдено.</p>

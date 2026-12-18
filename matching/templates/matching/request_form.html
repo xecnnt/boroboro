@@ -1,0 +1,20 @@
+{% extends "matching/base.html" %}
+{% block title %}Заявка на встречу{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">← На главную</a></p>
+<section class="card">
+  <h2>Заявка для {{ receiver.name }}</h2>
+  <div class="muted">{{ receiver.grade }} класс · {{ receiver.school }} · ★ {{ receiver.rating }}</div>
+  <div class="muted">{{ receiver.format }} · {{ receiver.available_days }}</div>
+</section>
+<section class="card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Отправить заявку</button>
+  </form>
+</section>
+<div class="safe">
+  Очную встречу проводите в школе или в публичном месте и сообщите о ней родителям или педагогам.
+</div>
+{% endblock %}

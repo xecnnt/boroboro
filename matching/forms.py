@@ -72,3 +72,18 @@ class RegisterForm(UserCreationForm):
                         topic=topics.strip() or DEFAULT_TOPIC))
             Skill.objects.bulk_create(skills)
         return user
+
+
+class MeetingRequestForm(forms.Form):
+    subject = forms.ChoiceField(label="Предмет")
+    topic = forms.CharField(label="Тема (необязательно)", max_length=200, required=False)
+    preferred_time = forms.CharField(
+        label="Когда удобно (необязательно)", max_length=100, required=False,
+        help_text="Например: Пт после 17:00")
+    message = forms.CharField(
+        label="Сообщение (необязательно)", max_length=500, required=False,
+        widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args, subjects, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["subject"].choices = [(s, s) for s in subjects]

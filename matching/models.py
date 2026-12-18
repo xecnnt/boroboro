@@ -55,3 +55,28 @@ class Skill(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.subject} — {self.topic}"
+
+
+class MeetingRequest(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Ожидает ответа"
+        ACCEPTED = "accepted", "Принята"
+        DECLINED = "declined", "Отклонена"
+        CANCELLED = "cancelled", "Отменена"
+        DONE = "done", "Проведена"
+
+    sender = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="sent_requests")
+    receiver = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="received_requests")
+    subject = models.CharField("Предмет", max_length=100)
+    topic = models.CharField("Тема", max_length=200, blank=True)
+    preferred_time = models.CharField("Желаемое время", max_length=100, blank=True)
+    message = models.TextField("Сообщение", max_length=500, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.sender} -> {self.receiver}: {self.subject} ({self.get_status_display()})"

@@ -29,7 +29,7 @@
     header.top .auth button { width:auto; margin:0; padding:0; background:none; color:#fff; font-size:14px; font-weight:400; text-decoration:underline; }
     a.btn { display:inline-block; padding:10px 16px; background:var(--btn); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; margin:4px 8px 4px 0; }
     a.btn.alt { background:var(--card); color:var(--accent); border:1px solid var(--accent); }
-    input[type=text], input[type=password] { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+    input[type=text], input[type=password], textarea { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
     form p { margin:0 0 12px; }
     form label { display:block; font-weight:600; margin-bottom:4px; }
     form ul, form div > div { list-style:none; padding:0; margin:0; }
@@ -61,6 +61,18 @@
     nav.tabs a.active { color:var(--accent); font-weight:700; }
     nav.tabs span { opacity:.5; }
     a { color:var(--accent); }
+    textarea { font-family:inherit; }
+    button.alt { background:var(--card); color:var(--text); border:1px solid var(--line); }
+    .actions { display:flex; gap:8px; }
+    .actions form { flex:1; margin:0; }
+    .msg { background:var(--can-bg); color:var(--can-text); padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:14px; }
+    .msg.error { background:var(--need-bg); color:var(--need-text); }
+    .badge { display:inline-block; min-width:18px; padding:0 6px; border-radius:999px; background:#d32f2f; color:#fff; font-size:12px; line-height:18px; }
+    .status { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; background:var(--line); color:var(--text); }
+    .status.pending { background:var(--warn); border:1px solid var(--warn-line); }
+    .status.accepted { background:var(--can-bg); color:var(--can-text); }
+    .status.declined, .status.cancelled { background:var(--need-bg); color:var(--need-text); }
+    .status.done { background:var(--btn); color:#fff; }
   </style>
 </head>
 <body>
@@ -80,6 +92,9 @@
     </div>
   </header>
   <main>
+    {% if messages %}
+      {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+    {% endif %}
     {% block content %}{% endblock %}
     <div class="safe">
       <strong>Безопасность.</strong> Очные встречи проводите в школе или в публичном месте
@@ -89,7 +104,7 @@
   <nav class="tabs">
     <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
     <a href="{% url 'student_list' %}" class="{% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">Ученики</a>
-    <span>Заявки</span>
+    <a href="{% url 'request_list' %}" class="{% if request.resolver_match.url_name == 'request_list' %}active{% endif %}">Заявки{% if pending_count %} <b class="badge">{{ pending_count }}</b>{% endif %}</a>
     <span>Награды</span>
   </nav>
   <script>

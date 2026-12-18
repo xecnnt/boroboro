@@ -10,4 +10,7 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("students/", views.student_list, name="student_list"),
     path("students/<int:pk>/matches/", views.student_matches, name="student_matches"),
+    path("requests/", views.request_list, name="request_list"),
+    path("requests/new/<int:pk>/", views.request_create, name="request_create"),
+    path("requests/<int:pk>/<str:action>/", views.request_action, name="request_action"),
 ]

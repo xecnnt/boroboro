@@ -1,0 +1,47 @@
+{% extends "matching/base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row">
+    <h2>{{ me.name }}</h2>
+    <span class="muted">★ {{ me.rating|floatformat:1 }}{% if me.rating_count %} · оценок: {{ me.rating_count }}{% endif %}</span>
+  </div>
+  <div class="muted">{{ me.grade }} класс · {{ me.school }}</div>
+  <div class="muted">{{ me.format }} · {{ me.available_days }}</div>
+  <div class="chips">
+    <span class="muted">Могу помочь:</span>
+    {% for k in me.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
+  </div>
+  <div class="chips">
+    <span class="muted">Ищу помощь:</span>
+    {% for k in me.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
+  </div>
+  {% if is_own %}
+  <a class="btn" href="{% url 'profile_edit' %}">Редактировать профиль</a>
+  {% else %}
+  <p class="muted">Это демо-профиль из базы. Редактировать можно профиль, созданный при регистрации.</p>
+  {% endif %}
+</section>
+
+<div class="stats">
+  <div class="stat"><b>{{ stats.helped }}</b>Провёл консультаций</div>
+  <div class="stat"><b>{{ stats.received }}</b>Получил помощь</div>
+  <div class="stat"><b>{{ stats.pending_in }}</b>Входящих ждут ответа</div>
+  <div class="stat"><b>{{ stats.pending_out }}</b>Исходящих ждут ответа</div>
+</div>
+
+<h2>Благодарности и оценки</h2>
+{% for r in reviews %}
+<section class="card">
+  <div class="row">
+    <strong>★ {{ r.score }}</strong>
+    <span class="muted">{{ r.author.name }}</span>
+  </div>
+  {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+</section>
+{% empty %}
+<p class="muted">Пока нет оценок. Они появятся после проведённых встреч.</p>
+{% endfor %}
+
+<a class="btn alt" href="{% url 'request_list' %}">Мои заявки</a>
+{% endblock %}

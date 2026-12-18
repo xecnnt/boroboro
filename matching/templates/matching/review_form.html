@@ -1,0 +1,16 @@
+{% extends "matching/base.html" %}
+{% block title %}Оценка встречи{% endblock %}
+{% block content %}
+<p><a href="{% url 'request_list' %}">← К заявкам</a></p>
+<section class="card">
+  <h2>Как прошла встреча с {{ other.name }}?</h2>
+  <div class="muted">Предмет: {{ meeting.subject }}{% if meeting.topic %} · {{ meeting.topic }}{% endif %}</div>
+</section>
+<section class="card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить оценку</button>
+  </form>
+</section>
+{% endblock %}

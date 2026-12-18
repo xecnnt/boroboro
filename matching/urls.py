@@ -8,6 +8,12 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("login/", auth_views.LoginView.as_view(redirect_authenticated_user=True), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("profile/", views.profile, name="profile"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("students/", views.student_list, name="student_list"),
     path("students/<int:pk>/matches/", views.student_matches, name="student_matches"),
+    path("requests/", views.request_list, name="request_list"),
+    path("requests/new/<int:pk>/", views.request_create, name="request_create"),
+    path("requests/<int:pk>/review/", views.review_create, name="review_create"),
+    path("requests/<int:pk>/<str:action>/", views.request_action, name="request_action"),
 ]

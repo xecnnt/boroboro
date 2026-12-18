@@ -1,21 +1,73 @@
+import copy
+from collections.abc import Iterable
+from typing import Any
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import AbstractUser
 from django.db import transaction
 from django.db.models import Max
 
 from .models import Skill, Student
 
-SUBJECTS = [
+SUBJECTS: list[str] = [
     "Информатика", "Математика", "Английский язык", "Физика", "Русский язык",
     "Обществознание", "История", "Химия", "Биология", "Литература", "Дизайн", "География",
 ]
-SUBJECT_CHOICES = [(s, s) for s in SUBJECTS]
+SUBJECT_CHOICES: list[tuple[str, str]] = [(s, s) for s in SUBJECTS]
 
-DEFAULT_RATING = 4.5
-DEFAULT_TOPIC = "Любые темы"
+DEFAULT_RATING: float = 4.5
+DEFAULT_TOPIC: str = "Любые темы"
 
 
-class RegisterForm(UserCreationForm):
+def check_subject_overlap(form: forms.BaseForm, cleaned: dict[str, Any]) -> None:
+    both = set(cleaned.get("can_help", [])) & set(cleaned.get("need_help", []))
+    if both:
+        form.add_error(
+            "need_help",
+            "Один предмет нельзя выбрать в обоих списках: " + ", ".join(sorted(both)))
+
+
+def apply_profile(student: Student, data: dict[str, Any]) -> None:
+    student.name = data["name"]
+    student.grade = data["grade"]
+    student.school = data["school"]
+    student.format = data["format"]
+    student.available_days = data["available_days"]
+    student.save()
+
+    student.skills.all().delete()
+    skills: list[Skill] = []
+    for kind, subjects, topics in (
+        (Skill.Kind.CAN_HELP, data["can_help"], data["can_topics"]),
+        (Skill.Kind.NEED_HELP, data["need_help"], data["need_topics"]),
+    ):
+        for subject in subjects:
+            skills.append(Skill(
+                student=student, kind=kind, subject=subject,
+                topic=topics.strip() or DEFAULT_TOPIC))
+    Skill.objects.bulk_create(skills)
+
+
+def profile_initial(student: Student) -> dict[str, Any]:
+    def topics(skills: list[Skill]) -> str:
+        return ", ".join(dict.fromkeys(s.topic for s in skills if s.topic and s.topic != DEFAULT_TOPIC))
+
+    can, need = student.can_help, student.need_help
+    return {
+        "name": student.name,
+        "grade": student.grade,
+        "school": student.school,
+        "format": student.format,
+        "available_days": student.available_days,
+        "can_help": [s.subject for s in can],
+        "can_topics": topics(can),
+        "need_help": [s.subject for s in need],
+        "need_topics": topics(need),
+    }
+
+
+class ProfileForm(forms.Form):
     name = forms.CharField(label="Имя (например, Айтал Н.)", max_length=100)
     grade = forms.TypedChoiceField(
         label="Класс", choices=[(9, "9"), (10, "10"), (11, "11")], coerce=int)
@@ -34,41 +86,61 @@ class RegisterForm(UserCreationForm):
     need_topics = forms.CharField(
         label="Темы, в которых нужна помощь (необязательно)", max_length=200, required=False)
 
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean()
+        check_subject_overlap(self, cleaned)
+        return cleaned
+
+    def save(self, student: Student) -> Student:
+        with transaction.atomic():
+            apply_profile(student, self.cleaned_data)
+        return student
+
+
+class RegisterForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         fields = ("username",)
 
-    def clean(self):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields.update(copy.deepcopy(ProfileForm.base_fields))
+
+    def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
-        both = set(cleaned.get("can_help", [])) & set(cleaned.get("need_help", []))
-        if both:
-            self.add_error(
-                "need_help",
-                "Один предмет нельзя выбрать в обоих списках: " + ", ".join(sorted(both)))
+        check_subject_overlap(self, cleaned)
         return cleaned
 
-    def save(self, commit=True):
-        data = self.cleaned_data
+    def save(self, commit: bool = True) -> AbstractUser:
         with transaction.atomic():
             user = super().save(commit=True)
             next_id = (Student.objects.aggregate(m=Max("id"))["m"] or 0) + 1
-            student = Student.objects.create(
-                id=next_id,
-                user=user,
-                name=data["name"],
-                grade=data["grade"],
-                school=data["school"],
-                format=data["format"],
-                available_days=data["available_days"],
-                rating=DEFAULT_RATING,
-            )
-            skills = []
-            for kind, subjects, topics in (
-                (Skill.Kind.CAN_HELP, data["can_help"], data["can_topics"]),
-                (Skill.Kind.NEED_HELP, data["need_help"], data["need_topics"]),
-            ):
-                for subject in subjects:
-                    skills.append(Skill(
-                        student=student, kind=kind, subject=subject,
-                        topic=topics.strip() or DEFAULT_TOPIC))
-            Skill.objects.bulk_create(skills)
+            student = Student(id=next_id, user=user, rating=DEFAULT_RATING)
+            apply_profile(student, self.cleaned_data)
         return user
+
+
+class MeetingRequestForm(forms.Form):
+    subject = forms.ChoiceField(label="Предмет")
+    topic = forms.CharField(label="Тема (необязательно)", max_length=200, required=False)
+    preferred_time = forms.CharField(
+        label="Когда удобно (необязательно)", max_length=100, required=False,
+        help_text="Например: Пт после 17:00")
+    message = forms.CharField(
+        label="Сообщение (необязательно)", max_length=500, required=False,
+        widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args: Any, subjects: Iterable[str], **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["subject"].choices = [(s, s) for s in subjects]
+
+
+class ReviewForm(forms.Form):
+    score = forms.TypedChoiceField(
+        label="Оценка",
+        choices=[(5, "5 — отлично"), (4, "4 — хорошо"), (3, "3 — нормально"), (2, "2 — слабо"), (1, "1 — плохо")],
+        coerce=int,
+        widget=forms.RadioSelect,
+    )
+    comment = forms.CharField(
+        label="Благодарность или отзыв (необязательно)", max_length=300, required=False,
+        widget=forms.Textarea(attrs={"rows": 3}))

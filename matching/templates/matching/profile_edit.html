@@ -1,0 +1,13 @@
+{% extends "matching/base.html" %}
+{% block title %}Редактирование профиля{% endblock %}
+{% block content %}
+<p><a href="{% url 'profile' %}">← В кабинет</a></p>
+<section class="card">
+  <h2>Редактирование профиля</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+  </form>
+</section>
+{% endblock %}

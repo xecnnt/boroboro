@@ -4,7 +4,7 @@
 <p><a href="{% url 'home' %}">← На главную</a></p>
 <h2>Напарники для: {{ seeker.name }}</h2>
 <p class="muted">
-  {{ seeker.grade }} класс, {{ seeker.school }}, {{ seeker.format }}, рейтинг {{ seeker.rating }}<br>
+  {{ seeker.grade }} класс, {{ seeker.school }}, {{ seeker.format }}, рейтинг {{ seeker.rating|floatformat:1 }}<br>
   Может помочь: {% for k in seeker.can_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}<br>
   Ищет помощь: {% for k in seeker.need_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}
 </p>
@@ -21,7 +21,7 @@
       <td>{{ m.student.grade }}</td>
       <td>{{ m.student.school }}</td>
       <td>{{ m.student.format }}</td>
-      <td>{{ m.student.rating }}</td>
+      <td>{{ m.student.rating|floatformat:1 }}</td>
       <td>{{ m.they_help|join:", " }}</td>
       <td>{{ m.you_help|join:", "|default:"—" }}</td>
       <td>{{ m.student.available_days }}</td>

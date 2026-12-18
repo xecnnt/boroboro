@@ -30,7 +30,7 @@
 <section class="card">
   <div class="row">
     <h2>{{ seeker.name }}</h2>
-    <span class="muted">★ {{ seeker.rating }}</span>
+    <span class="muted">★ {{ seeker.rating|floatformat:1 }}{% if seeker.rating_count %} · оценок: {{ seeker.rating_count }}{% endif %}</span>
   </div>
   <div class="muted">{{ seeker.grade }} класс · {{ seeker.school }}</div>
   <div class="muted">{{ seeker.format }} · {{ seeker.available_days }}</div>
@@ -52,7 +52,7 @@
     <span class="score">{{ m.score }} / 100</span>
   </div>
   <div class="bar"><div style="width: {{ m.score }}%"></div></div>
-  <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · ★ {{ m.student.rating }}</div>
+  <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · ★ {{ m.student.rating|floatformat:1 }}</div>
   <div class="muted">{{ m.student.format }} · {{ m.student.available_days }}</div>
   <div class="chips">
     <span class="muted">Поможет тебе:</span>
@@ -64,7 +64,7 @@
     {% for subj in m.you_help %}<span class="chip need">{{ subj }}</span>{% endfor %}
   </div>
   {% endif %}
-  <button type="button" disabled title="Скоро">Предложить встречу (скоро)</button>
+  <a class="btn" href="{% url 'request_create' m.student.id %}">Предложить встречу</a>
 </section>
 {% empty %}
 <p class="muted">Подходящих напарников не найдено.</p>

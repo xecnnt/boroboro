@@ -19,7 +19,7 @@
       <td>{% for k in s.need_help %}{{ k.subject }}: {{ k.topic }}<br>{% endfor %}</td>
       <td>{{ s.format }}</td>
       <td>{{ s.available_days }}</td>
-      <td>{{ s.rating }}</td>
+      <td>{{ s.rating|floatformat:1 }}</td>
       <td><a href="{% url 'student_matches' s.id %}">Подобрать напарников</a></td>
     </tr>
     {% empty %}

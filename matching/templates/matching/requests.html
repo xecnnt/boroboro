@@ -1,0 +1,17 @@
+{% extends "matching/base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<h2>Входящие</h2>
+{% for r in incoming %}
+  {% include "matching/_request_card.html" with r=r other=r.sender incoming=True %}
+{% empty %}
+  <p class="muted">Входящих заявок пока нет.</p>
+{% endfor %}
+
+<h2>Исходящие</h2>
+{% for r in outgoing %}
+  {% include "matching/_request_card.html" with r=r other=r.receiver incoming=False %}
+{% empty %}
+  <p class="muted">Ты ещё не отправлял заявки. Найди напарника на <a href="{% url 'home' %}">главной</a>.</p>
+{% endfor %}
+{% endblock %}

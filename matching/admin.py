@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Skill, Student
+from .models import MeetingRequest, Review, Skill, Student
 
 
 class SkillInline(admin.TabularInline):
@@ -14,3 +14,15 @@ class StudentAdmin(admin.ModelAdmin):
     list_filter = ("grade", "format")
     search_fields = ("name", "school")
     inlines = [SkillInline]
+
+
+@admin.register(MeetingRequest)
+class MeetingRequestAdmin(admin.ModelAdmin):
+    list_display = ("id", "sender", "receiver", "subject", "status", "created_at")
+    list_filter = ("status", "subject")
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("id", "author", "target", "score", "created_at")
+    list_filter = ("score",)

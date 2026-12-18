@@ -1,0 +1,42 @@
+<section class="card">
+  <div class="row">
+    <h3>{{ other.name }}</h3>
+    <span class="status {{ r.status }}">{{ r.get_status_display }}</span>
+  </div>
+  <div class="muted">{{ other.grade }} класс · {{ other.school }} · ★ {{ other.rating|floatformat:1 }}</div>
+  <div class="muted">
+    {% if incoming %}Просит помощь по:{% else %}Ты просишь помощь по:{% endif %}
+    <strong>{{ r.subject }}</strong>{% if r.topic %} · {{ r.topic }}{% endif %}
+  </div>
+  {% if r.preferred_time %}<div class="muted">Удобно: {{ r.preferred_time }}</div>{% endif %}
+  {% if r.message %}<p>{{ r.message }}</p>{% endif %}
+  {% if r.status == 'accepted' %}
+  <div class="muted">{{ other.format }} · {{ other.available_days }}</div>
+  <div class="safe">Очную встречу проводите в школе или в публичном месте и сообщите о ней родителям или педагогам.</div>
+  {% endif %}
+  {% if r.status == 'done' %}
+    {% if r.review_of_me %}
+    <div class="thanks">Тебе поставили ★ {{ r.review_of_me.score }}{% if r.review_of_me.comment %}: «{{ r.review_of_me.comment }}»{% endif %}</div>
+    {% endif %}
+    {% if r.my_review %}
+    <div class="muted">Твоя оценка: ★ {{ r.my_review.score }}</div>
+    {% else %}
+    <a class="btn" href="{% url 'review_create' r.id %}">Оценить встречу</a>
+    {% endif %}
+  {% endif %}
+  <div class="actions">
+    {% if r.status == 'pending' %}
+      {% if incoming %}
+        <form method="post" action="{% url 'request_action' r.id 'accept' %}">{% csrf_token %}<button type="submit">Принять</button></form>
+        <form method="post" action="{% url 'request_action' r.id 'decline' %}">{% csrf_token %}<button type="submit" class="alt">Отклонить</button></form>
+      {% else %}
+        <form method="post" action="{% url 'request_action' r.id 'cancel' %}">{% csrf_token %}<button type="submit" class="alt">Отменить</button></form>
+      {% endif %}
+    {% elif r.status == 'accepted' %}
+      <form method="post" action="{% url 'request_action' r.id 'done' %}">{% csrf_token %}<button type="submit">Встреча состоялась</button></form>
+      {% if not incoming %}
+        <form method="post" action="{% url 'request_action' r.id 'cancel' %}">{% csrf_token %}<button type="submit" class="alt">Отменить</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>

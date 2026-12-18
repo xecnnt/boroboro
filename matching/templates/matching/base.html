@@ -19,7 +19,7 @@
     :root { color-scheme:light; --bg:#d3dcec; --card:#fff; --card2:#f2f5fa; --text:#151a24; --muted:#66708a; --accent:#198f51; --header:#1f2635; --btn:#30b26e; --btn-text:#fff; --btn-sec:#0cdf9f; --disabled:#b8c0cc; --line:#e1e6ef; --warn:#fff4d6; --warn-line:#f0c75e; --error:#c0392b; --can-bg:#b4e3cb; --can-text:#2c7a50; --need-bg:#fecab4; --need-text:#b4542b; --shadow:none; }
     :root[data-theme="dark"] { color-scheme:dark; --bg:#171c26; --card:#1e2533; --card2:#262e3f; --text:#f2f5fa; --muted:#98a3b8; --accent:#05feb2; --header:#1f2635; --btn:#05feb2; --btn-text:#06130e; --btn-sec:#0cdf9f; --disabled:#3a4356; --line:#2b3447; --warn:#3a3217; --warn-line:#8a6d1c; --error:#ff8a80; --can-bg:#123a30; --can-text:#7dffd5; --need-bg:#4a2a1f; --need-text:#ffb08a; --shadow:none; }
     * { box-sizing: border-box; }
-    body { margin:0; padding-bottom:64px; font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
+    body { margin:0; font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
     header.top { background:var(--header); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px solid rgba(255,255,255,.08); }
     header.top a { color:#fff; font-weight:700; font-size:18px; text-decoration:none; }
     header.top a.brand { display:flex; align-items:center; gap:10px; }
@@ -65,9 +65,12 @@
     table { border-collapse:collapse; background:var(--card); font-size:14px; border-radius:12px; }
     th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
     th { color:var(--muted); font-weight:600; }
-    nav.tabs { position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--header); border-top:1px solid rgba(255,255,255,.08); }
-    nav.tabs a, nav.tabs span { flex:1; text-align:center; padding:13px 2px; font-size:12px; text-decoration:none; color:#98a3b8; }
-    nav.tabs a.active { color:#05feb2; font-weight:700; box-shadow:inset 0 2px 0 #05feb2; }
+    .topbar { position:sticky; top:0; z-index:50; }
+    nav.tabs { display:flex; overflow-x:auto; scrollbar-width:none; background:var(--header); border-bottom:1px solid rgba(255,255,255,.08); }
+    nav.tabs::-webkit-scrollbar { display:none; }
+    nav.tabs a, nav.tabs span { flex:1 0 auto; text-align:center; padding:12px 14px; font-size:14px; white-space:nowrap; text-decoration:none; color:#98a3b8; }
+    nav.tabs a:hover { color:#fff; }
+    nav.tabs a.active { color:#05feb2; font-weight:700; box-shadow:inset 0 -3px 0 #05feb2; }
     nav.tabs span { opacity:.5; }
     a { color:var(--accent); }
     textarea { font-family:inherit; }
@@ -125,6 +128,7 @@
   </style>
 </head>
 <body>
+  <div class="topbar">
   <header class="top">
     <a class="brand" href="{% url 'home' %}"><img src="{% static 'matching/logo.png' %}" alt=""><span>PeerUp</span></a>
     <div class="tools">
@@ -140,6 +144,15 @@
       </span>
     </div>
   </header>
+  <nav class="tabs">
+    <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
+    <a href="{% url 'leaderboard' %}" class="{% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">Топ</a>
+    <a href="{% url 'student_list' %}" class="{% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">Ученики</a>
+    <a href="{% url 'request_list' %}" class="{% if request.resolver_match.url_name == 'request_list' %}active{% endif %}">Заявки{% if pending_count %} <b class="badge">{{ pending_count }}</b>{% endif %}</a>
+    <a href="{% url 'chat_list' %}" class="{% if request.resolver_match.url_name == 'chat_list' or request.resolver_match.url_name == 'chat' %}active{% endif %}">Чаты</a>
+    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">Кабинет</a>
+  </nav>
+  </div>
   <main>
     {% if messages %}
       {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
@@ -150,14 +163,6 @@
       и сообщайте о них родителям (законным представителям) или педагогам.
     </div>
   </main>
-  <nav class="tabs">
-    <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
-    <a href="{% url 'leaderboard' %}" class="{% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">Топ</a>
-    <a href="{% url 'student_list' %}" class="{% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">Ученики</a>
-    <a href="{% url 'request_list' %}" class="{% if request.resolver_match.url_name == 'request_list' %}active{% endif %}">Заявки{% if pending_count %} <b class="badge">{{ pending_count }}</b>{% endif %}</a>
-    <a href="{% url 'chat_list' %}" class="{% if request.resolver_match.url_name == 'chat_list' or request.resolver_match.url_name == 'chat' %}active{% endif %}">Чаты</a>
-    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">Кабинет</a>
-  </nav>
   <script>
     (function () {
       var root = document.documentElement;

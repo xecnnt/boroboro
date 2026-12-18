@@ -4,46 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PeerUp{% endblock %}</title>
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <style>
-    :root { --bg:#f4f6fb; --card:#fff; --text:#1c2333; --muted:#6b7385; --accent:#2e7d32; --line:#e3e7ef; --warn:#fff4d6; --warn-line:#f0c75e; }
+    :root { color-scheme:light; --bg:#f4f6fb; --card:#fff; --text:#1c2333; --muted:#6b7385; --accent:#2e7d32; --header:#2e7d32; --btn:#2e7d32; --disabled:#b8c0cc; --line:#e3e7ef; --warn:#fff4d6; --warn-line:#f0c75e; --error:#b3261e; --can-bg:#e3f3e4; --can-text:#1b5e20; --need-bg:#fde8e0; --need-text:#a33b12; }
+    :root[data-theme="dark"] { color-scheme:dark; --bg:#12161f; --card:#1c2230; --text:#e6e9f0; --muted:#9aa3b5; --accent:#66bb6a; --header:#1b5e20; --btn:#2e7d32; --disabled:#3a4356; --line:#2c3446; --warn:#3a3217; --warn-line:#8a6d1c; --error:#ff8a80; --can-bg:#1f3a22; --can-text:#a5d6a7; --need-bg:#4a2a1f; --need-text:#ffb59a; }
     * { box-sizing: border-box; }
     body { margin:0; padding-bottom:64px; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
-    header.top { background:var(--accent); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    header.top { background:var(--header); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     header.top a { color:#fff; font-weight:700; font-size:18px; text-decoration:none; }
+    header.top .tools { display:flex; align-items:center; gap:12px; }
+    header.top .theme-btn { width:auto; margin:0; padding:6px 10px; font-size:16px; line-height:1; background:rgba(255,255,255,.2); color:#fff; border:0; border-radius:8px; }
     header.top .auth { color:#fff; font-size:14px; display:flex; align-items:center; gap:10px; }
     header.top .auth a { font-size:14px; font-weight:400; text-decoration:underline; }
     header.top .auth form { margin:0; }
     header.top .auth button { width:auto; margin:0; padding:0; background:none; color:#fff; font-size:14px; font-weight:400; text-decoration:underline; }
-    a.btn { display:inline-block; padding:10px 16px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; margin:4px 8px 4px 0; }
-    a.btn.alt { background:#fff; color:var(--accent); border:1px solid var(--accent); }
-    input[type=text], input[type=password] { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); }
+    a.btn { display:inline-block; padding:10px 16px; background:var(--btn); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; margin:4px 8px 4px 0; }
+    a.btn.alt { background:var(--card); color:var(--accent); border:1px solid var(--accent); }
+    input[type=text], input[type=password] { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
     form p { margin:0 0 12px; }
     form label { display:block; font-weight:600; margin-bottom:4px; }
     form ul, form div > div { list-style:none; padding:0; margin:0; }
     form input[type=checkbox] + *, form label input[type=checkbox] { margin-right:6px; }
     .helptext, form .helptext { color:var(--muted); font-size:13px; display:block; }
-    .errorlist { color:#b3261e; font-size:14px; padding:0; list-style:none; margin:0 0 4px; }
+    .errorlist { color:var(--error); font-size:14px; padding:0; list-style:none; margin:0 0 4px; }
     main { max-width:640px; margin:0 auto; padding:12px; }
     h1,h2,h3 { margin:0 0 8px; }
     h2 { font-size:18px; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
     .muted { color:var(--muted); font-size:14px; }
-    select, button { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:#fff; }
-    button { background:var(--accent); color:#fff; border:0; font-weight:600; cursor:pointer; margin-top:8px; }
-    button[disabled] { background:#b8c0cc; cursor:not-allowed; }
+    select, button { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+    button { background:var(--btn); color:#fff; border:0; font-weight:600; cursor:pointer; margin-top:8px; }
+    button[disabled] { background:var(--disabled); cursor:not-allowed; }
     .chips { margin:4px 0; }
     .chip { display:inline-block; padding:2px 10px; margin:2px 4px 2px 0; border-radius:999px; font-size:13px; }
-    .chip.can { background:#e3f3e4; color:#1b5e20; }
-    .chip.need { background:#fde8e0; color:#a33b12; }
+    .chip.can { background:var(--can-bg); color:var(--can-text); }
+    .chip.need { background:var(--need-bg); color:var(--need-text); }
     .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
     .score { font-weight:700; }
     .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:6px 0 10px; }
     .bar > div { height:100%; background:var(--accent); }
     .safe { background:var(--warn); border:1px solid var(--warn-line); border-radius:12px; padding:12px; font-size:14px; margin-top:16px; }
     .scroll { overflow-x:auto; }
-    table { border-collapse:collapse; background:#fff; font-size:14px; }
+    table { border-collapse:collapse; background:var(--card); font-size:14px; }
     th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
-    nav.tabs { position:fixed; left:0; right:0; bottom:0; display:flex; background:#fff; border-top:1px solid var(--line); }
+    nav.tabs { position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--card); border-top:1px solid var(--line); }
     nav.tabs a, nav.tabs span { flex:1; text-align:center; padding:12px 4px; font-size:14px; text-decoration:none; color:var(--muted); }
     nav.tabs a.active { color:var(--accent); font-weight:700; }
     nav.tabs span { opacity:.5; }
@@ -53,15 +66,18 @@
 <body>
   <header class="top">
     <a href="{% url 'home' %}">PeerUp</a>
-    <span class="auth">
-      {% if user.is_authenticated %}
-        {{ user.username }}
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Выйти</button></form>
-      {% else %}
-        <a href="{% url 'login' %}">Войти</a>
-        <a href="{% url 'register' %}">Регистрация</a>
-      {% endif %}
-    </span>
+    <div class="tools">
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Переключить тему"></button>
+      <span class="auth">
+        {% if user.is_authenticated %}
+          {{ user.username }}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Выйти</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Войти</a>
+          <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+      </span>
+    </div>
   </header>
   <main>
     {% block content %}{% endblock %}
@@ -76,5 +92,21 @@
     <span>Заявки</span>
     <span>Награды</span>
   </nav>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      function paint() {
+        btn.textContent = root.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+      }
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        paint();
+      });
+      paint();
+    })();
+  </script>
 </body>
 </html>

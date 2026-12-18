@@ -23,7 +23,6 @@ def load_profiles():
 
 class MatchingTests(SimpleTestCase):
     def test_example_from_appendix(self):
-        # Кюннэй (id 6) -> Алгыс (id 37) и обратно: по 100 баллов
         p = load_profiles()
         self.assertEqual(score_pair(p[6], p[37]).score, 100)
         self.assertEqual(score_pair(p[37], p[6]).score, 100)

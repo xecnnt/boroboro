@@ -1,12 +1,22 @@
 {% extends "matching/base.html" %}
 {% block content %}
 
+{% if not user.is_authenticated %}
 <section class="card">
-  <h2>Кто ты?</h2>
+  <h2>Найди напарника для учёбы</h2>
+  <p class="muted">Помогай другим по своим предметам и получай помощь там, где сложно.</p>
+  <a class="btn" href="{% url 'register' %}">Регистрация</a>
+  <a class="btn alt" href="{% url 'login' %}">Войти</a>
+</section>
+{% endif %}
+
+{% if not is_own %}
+<section class="card">
+  <h2>Демо: посмотреть как ученик из базы</h2>
   <form method="post">
     {% csrf_token %}
     <select name="student_id" onchange="this.form.submit()">
-      <option value="">— выбери свой профиль —</option>
+      <option value="">— выбери профиль —</option>
       {% for s in students %}
       <option value="{{ s.id }}" {% if seeker and seeker.id == s.id %}selected{% endif %}>{{ s.name }}, {{ s.grade }} кл., {{ s.school }}</option>
       {% endfor %}
@@ -14,6 +24,7 @@
     <noscript><button type="submit">Выбрать</button></noscript>
   </form>
 </section>
+{% endif %}
 
 {% if seeker %}
 <section class="card">
@@ -62,7 +73,7 @@
 <p><a href="{% url 'student_matches' seeker.id %}">Показать всех подходящих напарников →</a></p>
 
 {% else %}
-<p class="muted">Выбери профиль, и мы подберём напарников для взаимного обучения.</p>
+<p class="muted">Войди или выбери демо-профиль, и мы подберём напарников для взаимного обучения.</p>
 {% endif %}
 
 {% endblock %}

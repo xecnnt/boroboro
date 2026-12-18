@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -11,6 +12,11 @@ class Student(models.Model):
 
     # id берём из JSON, чтобы он совпадал с исходной базой
     id = models.PositiveIntegerField(primary_key=True)
+    # аккаунт для входа; у 50 учеников из JSON его нет
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.CASCADE, related_name="student",
+    )
     name = models.CharField("Имя", max_length=100)
     grade = models.PositiveSmallIntegerField("Класс")
     school = models.CharField("Школа", max_length=200)

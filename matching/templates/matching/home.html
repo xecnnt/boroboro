@@ -1,0 +1,68 @@
+{% extends "matching/base.html" %}
+{% block content %}
+
+<section class="card">
+  <h2>Кто ты?</h2>
+  <form method="post">
+    {% csrf_token %}
+    <select name="student_id" onchange="this.form.submit()">
+      <option value="">— выбери свой профиль —</option>
+      {% for s in students %}
+      <option value="{{ s.id }}" {% if seeker and seeker.id == s.id %}selected{% endif %}>{{ s.name }}, {{ s.grade }} кл., {{ s.school }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Выбрать</button></noscript>
+  </form>
+</section>
+
+{% if seeker %}
+<section class="card">
+  <div class="row">
+    <h2>{{ seeker.name }}</h2>
+    <span class="muted">★ {{ seeker.rating }}</span>
+  </div>
+  <div class="muted">{{ seeker.grade }} класс · {{ seeker.school }}</div>
+  <div class="muted">{{ seeker.format }} · {{ seeker.available_days }}</div>
+  <div class="chips">
+    <span class="muted">Могу помочь:</span>
+    {% for k in seeker.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
+  </div>
+  <div class="chips">
+    <span class="muted">Ищу помощь:</span>
+    {% for k in seeker.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
+  </div>
+</section>
+
+<h2>Подходящие напарники</h2>
+{% for m in matches %}
+<section class="card">
+  <div class="row">
+    <h3>{{ m.student.name }}</h3>
+    <span class="score">{{ m.score }} / 100</span>
+  </div>
+  <div class="bar"><div style="width: {{ m.score }}%"></div></div>
+  <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · ★ {{ m.student.rating }}</div>
+  <div class="muted">{{ m.student.format }} · {{ m.student.available_days }}</div>
+  <div class="chips">
+    <span class="muted">Поможет тебе:</span>
+    {% for subj in m.they_help %}<span class="chip can">{{ subj }}</span>{% endfor %}
+  </div>
+  {% if m.you_help %}
+  <div class="chips">
+    <span class="muted">Ты поможешь ему:</span>
+    {% for subj in m.you_help %}<span class="chip need">{{ subj }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <button type="button" disabled title="Скоро">Предложить встречу (скоро)</button>
+</section>
+{% empty %}
+<p class="muted">Подходящих напарников не найдено.</p>
+{% endfor %}
+
+<p><a href="{% url 'student_matches' seeker.id %}">Показать всех подходящих напарников →</a></p>
+
+{% else %}
+<p class="muted">Выбери профиль, и мы подберём напарников для взаимного обучения.</p>
+{% endif %}
+
+{% endblock %}

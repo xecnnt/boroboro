@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Peer-to-Peer Навигатор{% endblock %}</title>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --text:#1c2333; --muted:#6b7385; --accent:#2e7d32; --line:#e3e7ef; --warn:#fff4d6; --warn-line:#f0c75e; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding-bottom:64px; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
+    header.top { background:var(--accent); padding:14px 16px; }
+    header.top a { color:#fff; font-weight:700; font-size:18px; text-decoration:none; }
+    main { max-width:640px; margin:0 auto; padding:12px; }
+    h1,h2,h3 { margin:0 0 8px; }
+    h2 { font-size:18px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .muted { color:var(--muted); font-size:14px; }
+    select, button { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid var(--line); background:#fff; }
+    button { background:var(--accent); color:#fff; border:0; font-weight:600; cursor:pointer; margin-top:8px; }
+    button[disabled] { background:#b8c0cc; cursor:not-allowed; }
+    .chips { margin:4px 0; }
+    .chip { display:inline-block; padding:2px 10px; margin:2px 4px 2px 0; border-radius:999px; font-size:13px; }
+    .chip.can { background:#e3f3e4; color:#1b5e20; }
+    .chip.need { background:#fde8e0; color:#a33b12; }
+    .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .score { font-weight:700; }
+    .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:6px 0 10px; }
+    .bar > div { height:100%; background:var(--accent); }
+    .safe { background:var(--warn); border:1px solid var(--warn-line); border-radius:12px; padding:12px; font-size:14px; margin-top:16px; }
+    .scroll { overflow-x:auto; }
+    table { border-collapse:collapse; background:#fff; font-size:14px; }
+    th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+    nav.tabs { position:fixed; left:0; right:0; bottom:0; display:flex; background:#fff; border-top:1px solid var(--line); }
+    nav.tabs a, nav.tabs span { flex:1; text-align:center; padding:12px 4px; font-size:14px; text-decoration:none; color:var(--muted); }
+    nav.tabs a.active { color:var(--accent); font-weight:700; }
+    nav.tabs span { opacity:.5; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="top"><a href="{% url 'home' %}">Peer-to-Peer Навигатор</a></header>
+  <main>
+    {% block content %}{% endblock %}
+    <div class="safe">
+      <strong>Безопасность.</strong> Будьте осторожны на личных встречах.
+    </div>
+  </main>
+  <nav class="tabs">
+    <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
+    <a href="{% url 'student_list' %}" class="{% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">Ученики</a>
+    <span>Заявки</span>
+    <span>Награды</span>
+  </nav>
+</body>
+</html>

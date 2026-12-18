@@ -83,9 +83,15 @@ def register(request: HttpRequest) -> HttpResponse:
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        _send_verification_email(request, user)
-        request.session["verify_email"] = user.email
-        return redirect("verify_sent")
+        try:
+            _send_verification_email(request, user)
+        except Exception as exc:
+            print("EMAIL ERROR:", repr(exc))
+            user.delete()
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
+        else:
+            request.session["verify_email"] = user.email
+            return redirect("verify_sent")
     return render(request, "matching/register.html", {"form": form})
 
 

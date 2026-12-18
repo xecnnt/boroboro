@@ -3,16 +3,14 @@ from django.db import models
 
 
 class Student(models.Model):
-    """Профиль ученика (запись из students_base.json)."""
-
     class Format(models.TextChoices):
         OFFLINE = "очно", "очно"
         ONLINE = "онлайн", "онлайн"
         BOTH = "очно / онлайн", "очно / онлайн"
 
-    # id берём из JSON, чтобы он совпадал с исходной базой
+
     id = models.PositiveIntegerField(primary_key=True)
-    # аккаунт для входа; у 50 учеников из JSON его нет
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, null=True, blank=True,
         on_delete=models.CASCADE, related_name="student",
@@ -31,7 +29,6 @@ class Student(models.Model):
         return f"{self.name} ({self.grade} кл.)"
 
     def _skills_of_kind(self, kind):
-        # фильтруем в Python, чтобы работал prefetch_related("skills")
         return [s for s in self.skills.all() if s.kind == kind]
 
     @property
@@ -44,8 +41,6 @@ class Student(models.Model):
 
 
 class Skill(models.Model):
-    """Предмет и тема: ученик может помочь (can_help) или ищет помощь (need_help)."""
-
     class Kind(models.TextChoices):
         CAN_HELP = "can_help", "Может помочь"
         NEED_HELP = "need_help", "Нужна помощь"

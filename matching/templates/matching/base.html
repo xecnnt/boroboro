@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Peer-to-Peer Навигатор{% endblock %}</title>
+  <title>{% block title %}PeerUp{% endblock %}</title>
   <style>
     :root { --bg:#f4f6fb; --card:#fff; --text:#1c2333; --muted:#6b7385; --accent:#2e7d32; --line:#e3e7ef; --warn:#fff4d6; --warn-line:#f0c75e; }
     * { box-sizing: border-box; }
@@ -52,7 +52,7 @@
 </head>
 <body>
   <header class="top">
-    <a href="{% url 'home' %}">Peer-to-Peer Навигатор</a>
+    <a href="{% url 'home' %}">PeerUp</a>
     <span class="auth">
       {% if user.is_authenticated %}
         {{ user.username }}

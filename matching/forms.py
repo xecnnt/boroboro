@@ -11,7 +11,7 @@ SUBJECTS = [
 ]
 SUBJECT_CHOICES = [(s, s) for s in SUBJECTS]
 
-DEFAULT_RATING = 0       
+DEFAULT_RATING = 4.5
 DEFAULT_TOPIC = "Любые темы"
 
 

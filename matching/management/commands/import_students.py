@@ -33,7 +33,7 @@ class Command(BaseCommand):
                         "rating": row["rating"],
                     },
                 )
-                # при повторном импорте пересоздаём навыки, чтобы не было дублей
+
                 student.skills.all().delete()
                 Skill.objects.bulk_create(
                     Skill(student=student, kind=kind, subject=item["subject"], topic=item["topic"])

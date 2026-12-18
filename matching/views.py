@@ -5,16 +5,14 @@ from .forms import RegisterForm
 from .models import Student
 from .services import find_matches
 
-SESSION_KEY = "student_id"   # демо-режим: выбор профиля из базы без входа
+SESSION_KEY = "student_id"
 TOP_N = 5
 
 
 def home(request):
-    """Главный экран: свой профиль (после входа) или демо-профиль и топ напарников."""
     students = Student.objects.prefetch_related("skills")
 
     if request.method == "POST":
-        # выбор демо-профиля из базы
         raw = request.POST.get("student_id", "")
         if raw.isdigit() and Student.objects.filter(pk=int(raw)).exists():
             request.session[SESSION_KEY] = int(raw)

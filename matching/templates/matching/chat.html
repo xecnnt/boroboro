@@ -1,0 +1,53 @@
+{% extends "matching/base.html" %}
+{% block title %}Чат{% endblock %}
+{% block content %}
+<p><a href="{% url 'request_list' %}">← К заявкам</a></p>
+<section class="card">
+  <h2>Чат с {{ other.name }}</h2>
+  <div class="muted">{{ meeting.subject }}{% if meeting.topic %} · {{ meeting.topic }}{% endif %} · {{ meeting.get_status_display }}</div>
+  <div class="muted">Договоритесь о времени и месте. Не передавай в чате пароли и другие личные данные.</div>
+</section>
+
+<div class="chat" id="messages">
+  {% for m in chat_messages %}
+  <div class="bubble {% if m.author_id == me.id %}mine{% endif %}">
+    <div class="who">{{ m.author.name }} · {{ m.created_at|date:"d.m H:i" }}</div>
+    {{ m.text|linebreaksbr }}
+  </div>
+  {% empty %}
+  <p class="muted">Сообщений пока нет. Напиши первым.</p>
+  {% endfor %}
+</div>
+
+{% if can_send %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.text }}
+  {{ form.text.errors }}
+  <button type="submit">Отправить</button>
+</form>
+{% else %}
+<p class="muted">Встреча проведена, чат доступен только для чтения.</p>
+{% endif %}
+
+<script>
+  (function () {
+    var box = document.getElementById("messages");
+    box.scrollTop = box.scrollHeight;
+    setInterval(function () {
+      fetch(window.location.href, { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.text() : null; })
+        .then(function (html) {
+          if (!html) { return; }
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var fresh = doc.getElementById("messages");
+          if (fresh && fresh.innerHTML !== box.innerHTML) {
+            box.innerHTML = fresh.innerHTML;
+            box.scrollTop = box.scrollHeight;
+          }
+        })
+        .catch(function () {});
+    }, 5000);
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "matching/base.html" %}
+{% block title %}Мировой топ{% endblock %}
+{% block content %}
+<h2>Мировой топ</h2>
+<p class="muted">Рейтинг по опыту (XP). При равенстве выше тот, у кого больше рейтинг.</p>
+<div class="scope">
+  <a class="btn {% if scope != 'all' %}alt{% endif %}" href="{% url 'leaderboard' %}">Весь мир</a>
+  {% if me %}
+  <a class="btn {% if scope != 'school' %}alt{% endif %}" href="{% url 'leaderboard' %}?scope=school">Моя школа</a>
+  {% endif %}
+</div>
+<div class="scroll">
+  <table>
+    <tr><th>#</th><th>Ученик</th><th>Школа</th><th>Ур.</th><th>XP</th><th>Рейтинг</th></tr>
+    {% for r in rows %}
+    <tr {% if me and r.student.id == me.id %}class="me"{% endif %}>
+      <td>{{ r.place }}</td>
+      <td>{{ r.student.name }}</td>
+      <td>{{ r.student.school }}</td>
+      <td>{{ r.level }}</td>
+      <td>{{ r.xp }}</td>
+      <td>{{ r.student.rating|floatformat:1 }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Пока никого нет.</td></tr>
+    {% endfor %}
+    {% if my_row %}
+    <tr><td colspan="6">…</td></tr>
+    <tr class="me">
+      <td>{{ my_row.place }}</td>
+      <td>{{ my_row.student.name }}</td>
+      <td>{{ my_row.student.school }}</td>
+      <td>{{ my_row.level }}</td>
+      <td>{{ my_row.xp }}</td>
+      <td>{{ my_row.student.rating|floatformat:1 }}</td>
+    </tr>
+    {% endif %}
+  </table>
+</div>
+<p class="muted">Участников: {{ total }}. Показаны первые {{ top_size }}.</p>
+{% endblock %}

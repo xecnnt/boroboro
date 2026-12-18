@@ -57,10 +57,6 @@ class Skill(models.Model):
 
 
 class MeetingRequest(models.Model):
-<<<<<<< HEAD
-=======
-
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     class Status(models.TextChoices):
         PENDING = "pending", "Ожидает ответа"
         ACCEPTED = "accepted", "Принята"
@@ -80,7 +76,6 @@ class MeetingRequest(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-<<<<<<< HEAD
     def __str__(self) -> str:
         return f"{self.sender} -> {self.receiver}: {self.subject} ({self.get_status_display()})"
 
@@ -101,7 +96,16 @@ class Review(models.Model):
 
     def __str__(self) -> str:
         return f"{self.author} -> {self.target}: {self.score}"
-=======
-    def __str__(self):
-        return f"{self.sender} -> {self.receiver}: {self.subject} ({self.get_status_display()})"
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
+
+
+class ChatMessage(models.Model):
+    meeting = models.ForeignKey(MeetingRequest, on_delete=models.CASCADE, related_name="chat_messages")
+    author = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="chat_messages_sent")
+    text = models.CharField("Текст", max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.author}: {self.text[:40]}"

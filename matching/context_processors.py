@@ -1,8 +1,12 @@
+from typing import Any
+
+from django.http import HttpRequest
+
 from .current import get_current_student
 from .models import MeetingRequest
 
 
-def current_student(request):
+def current_student(request: HttpRequest) -> dict[str, Any]:
     student = get_current_student(request)
     pending = 0
     if student:

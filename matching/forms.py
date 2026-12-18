@@ -129,7 +129,6 @@ class MeetingRequestForm(forms.Form):
         label="Сообщение (необязательно)", max_length=500, required=False,
         widget=forms.Textarea(attrs={"rows": 3}))
 
-<<<<<<< HEAD
     def __init__(self, *args: Any, subjects: Iterable[str], **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.fields["subject"].choices = [(s, s) for s in subjects]
@@ -145,8 +144,9 @@ class ReviewForm(forms.Form):
     comment = forms.CharField(
         label="Благодарность или отзыв (необязательно)", max_length=300, required=False,
         widget=forms.Textarea(attrs={"rows": 3}))
-=======
-    def __init__(self, *args, subjects, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["subject"].choices = [(s, s) for s in subjects]
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
+
+
+class ChatForm(forms.Form):
+    text = forms.CharField(
+        label="", max_length=500,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Сообщение"}))

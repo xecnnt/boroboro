@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from collections.abc import Iterable
 
 from django.contrib import messages
@@ -8,41 +7,22 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from .achievements import evaluate
 from .current import SESSION_KEY, get_current_student
-from .forms import MeetingRequestForm, ProfileForm, RegisterForm, ReviewForm, profile_initial
-from .models import MeetingRequest, Review, Student
+from .leaderboard import build_top
+from .levels import XP_RULES, compute_xp, level_info
+from .forms import ChatForm, MeetingRequestForm, ProfileForm, RegisterForm, ReviewForm, profile_initial
+from .metrics import collect_all_xp, collect_metrics
+from .models import ChatMessage, MeetingRequest, Review, Student
 from .reviews import submit_review
 from .services import find_matches
 
 TOP_N: int = 5
+TOP_SIZE: int = 20
 
 Status = MeetingRequest.Status
 
 TRANSITIONS: dict[str, tuple[set[str], str, set[str], str]] = {
-    "accept": ({Status.PENDING.value}, Status.ACCEPTED.value, {"receiver"}, "Заявка принята."),
-    "decline": ({Status.PENDING.value}, Status.DECLINED.value, {"receiver"}, "Заявка отклонена."),
-    "cancel": ({Status.PENDING.value, Status.ACCEPTED.value}, Status.CANCELLED.value, {"sender"}, "Заявка отменена."),
-    "done": ({Status.ACCEPTED.value}, Status.DONE.value, {"sender", "receiver"}, "Встреча отмечена как проведённая."),
-}
-=======
-from django.contrib import messages
-from django.contrib.auth import login
-from django.db.models import Q
-from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
-
-from .current import SESSION_KEY, get_current_student
-from .forms import MeetingRequestForm, RegisterForm
-from .models import MeetingRequest, Student
-from .services import find_matches
-
-TOP_N = 5
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
-
-Status = MeetingRequest.Status
-
-TRANSITIONS = {
     "accept": ({Status.PENDING.value}, Status.ACCEPTED.value, {"receiver"}, "Заявка принята."),
     "decline": ({Status.PENDING.value}, Status.DECLINED.value, {"receiver"}, "Заявка отклонена."),
     "cancel": ({Status.PENDING.value, Status.ACCEPTED.value}, Status.CANCELLED.value, {"sender"}, "Заявка отменена."),
@@ -99,11 +79,7 @@ def student_matches(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, "matching/student_matches.html", {"seeker": seeker, "matches": matches})
 
 
-<<<<<<< HEAD
 def request_create(request: HttpRequest, pk: int) -> HttpResponse:
-=======
-def request_create(request, pk):
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         messages.error(request, "Войди или выбери демо-профиль, чтобы отправлять заявки.")
@@ -142,7 +118,6 @@ def request_create(request, pk):
     return render(request, "matching/request_form.html", {"form": form, "receiver": receiver})
 
 
-<<<<<<< HEAD
 def _with_reviews(meetings: Iterable[MeetingRequest], me: Student) -> list[MeetingRequest]:
     result = list(meetings)
     for meeting in result:
@@ -153,14 +128,10 @@ def _with_reviews(meetings: Iterable[MeetingRequest], me: Student) -> list[Meeti
 
 
 def request_list(request: HttpRequest) -> HttpResponse:
-=======
-def request_list(request):
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         messages.error(request, "Войди или выбери демо-профиль, чтобы увидеть заявки.")
         return redirect("home")
-<<<<<<< HEAD
     base = MeetingRequest.objects.select_related("sender", "receiver").prefetch_related("reviews")
     return render(request, "matching/requests.html", {
         "incoming": _with_reviews(base.filter(receiver=me), me),
@@ -193,17 +164,6 @@ def review_create(request: HttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def request_action(request: HttpRequest, pk: int, action: str) -> HttpResponse:
-=======
-    base = MeetingRequest.objects.select_related("sender", "receiver")
-    return render(request, "matching/requests.html", {
-        "incoming": base.filter(receiver=me),
-        "outgoing": base.filter(sender=me),
-    })
-
-
-@require_POST
-def request_action(request, pk, action):
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         return redirect("home")
@@ -221,7 +181,6 @@ def request_action(request, pk, action):
     else:
         messages.error(request, "Это действие сейчас недоступно.")
     return redirect("request_list")
-<<<<<<< HEAD
 
 
 def _own_student(request: HttpRequest) -> Student | None:
@@ -243,11 +202,17 @@ def profile(request: HttpRequest) -> HttpResponse:
         "pending_out": MeetingRequest.objects.filter(sender=me, status=Status.PENDING.value).count(),
     }
     reviews = Review.objects.filter(target=me).select_related("author")[:5]
+    metrics = collect_metrics(me)
+    achievements = evaluate(metrics)
     return render(request, "matching/profile.html", {
         "me": me,
         "is_own": _own_student(request) is not None,
         "stats": stats,
         "reviews": reviews,
+        "achievements": achievements,
+        "earned_count": sum(1 for a in achievements if a.earned),
+        "level": level_info(compute_xp(metrics)),
+        "xp_rules": XP_RULES,
     })
 
 
@@ -262,5 +227,57 @@ def profile_edit(request: HttpRequest) -> HttpResponse:
         messages.success(request, "Профиль обновлён.")
         return redirect("profile")
     return render(request, "matching/profile_edit.html", {"form": form})
-=======
->>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
+
+
+def leaderboard(request: HttpRequest) -> HttpResponse:
+    me = get_current_student(request)
+    scope = request.GET.get("scope", "all")
+    students = list(Student.objects.all())
+    if scope == "school" and me is not None:
+        students = [s for s in students if s.school == me.school]
+    else:
+        scope = "all"
+
+    rows = build_top(students, collect_all_xp())
+    my_row = next((r for r in rows if me is not None and r.student.id == me.pk), None)
+    return render(request, "matching/top.html", {
+        "rows": rows[:TOP_SIZE],
+        "my_row": my_row if my_row is not None and my_row.place > TOP_SIZE else None,
+        "me": me,
+        "scope": scope,
+        "total": len(rows),
+        "top_size": TOP_SIZE,
+    })
+
+
+def chat(request: HttpRequest, pk: int) -> HttpResponse:
+    me = get_current_student(request)
+    if me is None:
+        return redirect("home")
+    meeting = get_object_or_404(
+        MeetingRequest.objects.select_related("sender", "receiver").filter(Q(sender=me) | Q(receiver=me)),
+        pk=pk)
+    if meeting.status not in (Status.ACCEPTED.value, Status.DONE.value):
+        messages.error(request, "Чат открывается после принятия заявки.")
+        return redirect("request_list")
+
+    can_send = meeting.status == Status.ACCEPTED.value
+    other = meeting.receiver if meeting.sender_id == me.pk else meeting.sender
+    form = ChatForm(request.POST or None)
+
+    if request.method == "POST":
+        if not can_send:
+            messages.error(request, "Встреча проведена, писать в чат уже нельзя.")
+            return redirect("chat", pk=meeting.pk)
+        if form.is_valid():
+            ChatMessage.objects.create(meeting=meeting, author=me, text=form.cleaned_data["text"])
+            return redirect("chat", pk=meeting.pk)
+
+    return render(request, "matching/chat.html", {
+        "me": me,
+        "meeting": meeting,
+        "other": other,
+        "can_send": can_send,
+        "form": form,
+        "chat_messages": meeting.chat_messages.select_related("author"),
+    })

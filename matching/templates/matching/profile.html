@@ -23,12 +23,43 @@
   {% endif %}
 </section>
 
+<section class="card">
+  <div class="row">
+    <h2>Уровень {{ level.number }}</h2>
+    <span class="muted">{{ level.xp }} XP</span>
+  </div>
+  <div class="bar"><div style="width: {{ level.percent }}%"></div></div>
+  <div class="muted">
+    {% if level.is_max %}Достигнут максимальный уровень{% else %}До уровня {{ level.number|add:1 }}: {{ level.to_next }} XP{% endif %}
+  </div>
+  <p class="muted">Как получить опыт:</p>
+  {% for points, text in xp_rules %}
+  <div class="muted">+{{ points }} {{ text }}</div>
+  {% endfor %}
+  <p><a href="{% url 'leaderboard' %}">Мировой топ →</a></p>
+</section>
+
 <div class="stats">
   <div class="stat"><b>{{ stats.helped }}</b>Провёл консультаций</div>
   <div class="stat"><b>{{ stats.received }}</b>Получил помощь</div>
   <div class="stat"><b>{{ stats.pending_in }}</b>Входящих ждут ответа</div>
   <div class="stat"><b>{{ stats.pending_out }}</b>Исходящих ждут ответа</div>
 </div>
+
+<h2>Достижения ({{ earned_count }} из {{ achievements|length }})</h2>
+{% for a in achievements %}
+<section class="card ach {% if a.earned %}earned{% else %}locked{% endif %}">
+  <div class="ach-body">
+    <div class="row">
+      <strong>{{ a.achievement.description }}</strong>
+      {% if a.earned %}<span class="status accepted">Получено</span>{% else %}<span class="muted">{{ a.current }} / {{ a.achievement.target }}</span>{% endif %}
+    </div>
+    {% if not a.earned and a.achievement.target > 1 %}
+    <div class="bar"><div style="width: {{ a.percent }}%"></div></div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
 
 <h2>Благодарности и оценки</h2>
 {% for r in reviews %}

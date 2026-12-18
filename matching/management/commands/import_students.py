@@ -1,24 +1,25 @@
 import json
 from pathlib import Path
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 from django.db import transaction
 
 from matching.models import Skill, Student
 
-DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "students_base.json"
+DEFAULT_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "students_base.json"
 
 
 class Command(BaseCommand):
     help = "Загружает учеников из students_base.json в базу данных"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("path", nargs="?", default=str(DEFAULT_PATH),
                             help="Путь к JSON-файлу (по умолчанию matching/data/students_base.json)")
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         with open(options["path"], encoding="utf-8") as f:
-            rows = json.load(f)
+            rows: list[dict[str, Any]] = json.load(f)
 
         with transaction.atomic():
             for row in rows:
@@ -33,7 +34,6 @@ class Command(BaseCommand):
                         "rating": row["rating"],
                     },
                 )
-
                 student.skills.all().delete()
                 Skill.objects.bulk_create(
                     Skill(student=student, kind=kind, subject=item["subject"], topic=item["topic"])

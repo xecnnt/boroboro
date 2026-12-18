@@ -1,0 +1,15 @@
+<h2>Достижения ({{ earned_count }} из {{ achievements|length }})</h2>
+{% for a in achievements %}
+<section class="card ach {% if a.earned %}earned{% else %}locked{% endif %}">
+  <div class="ach-body">
+    <div class="row">
+      <strong>{{ a.achievement.description }}</strong>
+      {% if a.earned %}<span class="status accepted">Получено</span>{% else %}<span class="muted">{{ a.current }} / {{ a.achievement.target }}</span>{% endif %}
+    </div>
+    {% if not a.earned and a.achievement.target > 1 %}
+    <div class="bar"><div style="width: {{ a.percent }}%"></div></div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+

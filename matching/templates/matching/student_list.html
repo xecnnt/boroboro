@@ -12,7 +12,7 @@
     {% for s in students %}
     <tr>
       <td>{{ s.id }}</td>
-      <td>{{ s.name }}</td>
+      <td><a href="{% url 'student_profile' s.id %}">{{ s.name }}</a></td>
       <td>{{ s.grade }}</td>
       <td>{{ s.school }}</td>
       <td>{% for k in s.can_help %}{{ k.subject }}: {{ k.topic }}<br>{% endfor %}</td>

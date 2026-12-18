@@ -1,12 +1,14 @@
 {% extends "matching/base.html" %}
+{% load static %}
 {% block content %}
 
 {% if not user.is_authenticated %}
-<section class="card">
-  <h2>Найди напарника для учёбы</h2>
+<section class="card welcome">
+  <img src="{% static 'matching/logo.png' %}" alt="PeerUp">
+  <h1>Добро пожаловать!</h1>
   <p class="muted">Помогай другим по своим предметам и получай помощь там, где сложно.</p>
-  <a class="btn" href="{% url 'register' %}">Регистрация</a>
-  <a class="btn alt" href="{% url 'login' %}">Войти</a>
+  <a class="btn" href="{% url 'register' %}">Зарегистрироваться</a>
+  <a class="btn sec" href="{% url 'login' %}">Вход</a>
 </section>
 {% endif %}
 
@@ -27,32 +29,22 @@
 {% endif %}
 
 {% if seeker %}
-<section class="card">
-  <div class="row">
-    <h2>{{ seeker.name }}</h2>
-    <span class="muted">★ {{ seeker.rating|floatformat:1 }}{% if seeker.rating_count %} · оценок: {{ seeker.rating_count }}{% endif %}</span>
-  </div>
-  <div class="muted">{{ seeker.grade }} класс · {{ seeker.school }}</div>
-  <div class="muted">{{ seeker.format }} · {{ seeker.available_days }}</div>
-  <div class="chips">
-    <span class="muted">Могу помочь:</span>
-    {% for k in seeker.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
-  </div>
-  <div class="chips">
-    <span class="muted">Ищу помощь:</span>
-    {% for k in seeker.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}</span>{% endfor %}
-  </div>
-</section>
+{% include "matching/_profile_card.html" with s=seeker show_topics=False %}
 
 <h2>Подходящие напарники</h2>
 {% for m in matches %}
 <section class="card">
-  <div class="row">
-    <h3>{{ m.student.name }}</h3>
-    <span class="score">{{ m.score }} / 100</span>
+  <div class="row" style="align-items:center">
+    <div class="who-row">
+      <div class="avatar">{{ m.student.name|first|upper }}</div>
+      <div>
+        <h3><a class="plain" href="{% url 'student_profile' m.student.id %}">{{ m.student.name }}</a></h3>
+        <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · рейтинг {{ m.student.rating|floatformat:1 }}</div>
+      </div>
+    </div>
+    <div class="scorebox"><b>{{ m.score }}</b><small>Балл</small></div>
   </div>
   <div class="bar"><div style="width: {{ m.score }}%"></div></div>
-  <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · ★ {{ m.student.rating|floatformat:1 }}</div>
   <div class="muted">{{ m.student.format }} · {{ m.student.available_days }}</div>
   <div class="chips">
     <span class="muted">Поможет тебе:</span>

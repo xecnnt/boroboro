@@ -2,7 +2,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
 from .achievements import Metrics, evaluate
 from .leaderboard import build_top
@@ -117,3 +118,92 @@ class LeaderboardTests(SimpleTestCase):
         self.assertEqual([r.student.id for r in rows], [4, 1, 2, 3])
         self.assertEqual([r.place for r in rows], [1, 2, 3, 4])
         self.assertEqual(rows[0].level, 2)
+
+
+class ChatListTests(TestCase):
+    def setUp(self) -> None:
+        from .current import SESSION_KEY
+        from .models import ChatMessage, MeetingRequest, Student
+
+        def mk(pk: int, name: str) -> Student:
+            return Student.objects.create(
+                id=pk, name=name, grade=9, school="Школа", format="онлайн",
+                available_days="пн", rating=4.5)
+
+        self.me, self.anna, self.bob, self.eve = mk(1, "Я"), mk(2, "Анна"), mk(3, "Боб"), mk(4, "Ева")
+        Status = MeetingRequest.Status
+        self.active = MeetingRequest.objects.create(
+            sender=self.me, receiver=self.anna, subject="Математика", status=Status.ACCEPTED)
+        self.done = MeetingRequest.objects.create(
+            sender=self.bob, receiver=self.me, subject="Физика", status=Status.DONE)
+        MeetingRequest.objects.create(
+            sender=self.me, receiver=self.eve, subject="Химия", status=Status.PENDING)
+        MeetingRequest.objects.create(
+            sender=self.anna, receiver=self.eve, subject="Биология", status=Status.ACCEPTED)
+        ChatMessage.objects.create(meeting=self.active, author=self.me, text="Привет!")
+        ChatMessage.objects.create(meeting=self.active, author=self.anna, text="Во вторник удобно?")
+        session = self.client.session
+        session[SESSION_KEY] = self.me.pk
+        session.save()
+
+    def test_requires_student(self) -> None:
+        self.client.session.flush()
+        self.client.cookies.clear()
+        self.assertRedirects(self.client.get(reverse("chat_list")), reverse("home"))
+
+    def test_lists_only_own_accepted_and_done(self) -> None:
+        response = self.client.get(reverse("chat_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([m.pk for m in response.context["active"]], [self.active.pk])
+        self.assertEqual([m.pk for m in response.context["finished"]], [self.done.pk])
+
+    def test_shows_last_message_and_other_side(self) -> None:
+        response = self.client.get(reverse("chat_list"))
+        chat = response.context["active"][0]
+        self.assertEqual(chat.other.pk, self.anna.pk)
+        self.assertEqual(chat.last_text, "Во вторник удобно?")
+        self.assertFalse(chat.last_mine)
+        self.assertContains(response, "Сообщений пока нет.")
+        self.assertContains(response, "Чаты</a>")
+
+
+class StudentProfileTests(TestCase):
+    def setUp(self) -> None:
+        from .current import SESSION_KEY
+        from .models import Skill, Student
+
+        def mk(pk: int, name: str) -> Student:
+            return Student.objects.create(
+                id=pk, name=name, grade=9, school="Школа", format="онлайн",
+                available_days="пн", rating=4.5)
+
+        self.me, self.anna = mk(1, "Я"), mk(2, "Анна")
+        Skill.objects.create(student=self.me, kind="need_help", subject="Математика", topic="дроби")
+        Skill.objects.create(student=self.anna, kind="can_help", subject="Математика", topic="дроби")
+        session = self.client.session
+        session[SESSION_KEY] = self.me.pk
+        session.save()
+
+    def test_other_profile_is_public_and_hides_private_stats(self) -> None:
+        response = self.client.get(reverse("student_profile", args=[self.anna.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Анна")
+        self.assertNotContains(response, "ждут ответа")
+
+    def test_own_profile_redirects_to_cabinet(self) -> None:
+        self.assertRedirects(self.client.get(reverse("student_profile", args=[self.me.pk])), reverse("profile"))
+
+    def test_unknown_student_is_404(self) -> None:
+        self.assertEqual(self.client.get(reverse("student_profile", args=[999])).status_code, 404)
+
+    def test_request_button_only_with_matching_subject(self) -> None:
+        url = reverse("student_profile", args=[self.anna.pk])
+        self.assertTrue(self.client.get(url).context["can_request"])
+        self.me.skills.all().delete()
+        self.assertFalse(self.client.get(url).context["can_request"])
+
+    def test_works_without_current_student(self) -> None:
+        self.client.cookies.clear()
+        response = self.client.get(reverse("student_profile", args=[self.anna.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["can_request"])

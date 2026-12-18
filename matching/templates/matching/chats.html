@@ -1,0 +1,17 @@
+{% extends "matching/base.html" %}
+{% block title %}Чаты{% endblock %}
+{% block content %}
+<h2>Активные</h2>
+{% for c in active %}
+  {% include "matching/_chat_card.html" with c=c %}
+{% empty %}
+  <p class="muted">Активных чатов пока нет. Чат открывается, когда заявка принята — загляни в <a href="{% url 'request_list' %}">заявки</a>.</p>
+{% endfor %}
+
+<h2>Завершённые</h2>
+{% for c in finished %}
+  {% include "matching/_chat_card.html" with c=c %}
+{% empty %}
+  <p class="muted">Здесь появятся чаты проведённых встреч — только для чтения.</p>
+{% endfor %}
+{% endblock %}

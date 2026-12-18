@@ -1,9 +1,12 @@
 <section class="card">
-  <div class="row">
-    <h3>{{ other.name }}</h3>
+  <div class="row" style="align-items:center">
+    <div class="who-row">
+      <div class="avatar sm">{{ other.name|first|upper }}</div>
+      <h3><a class="plain" href="{% url 'student_profile' other.id %}">{{ other.name }}</a></h3>
+    </div>
     <span class="status {{ r.status }}">{{ r.get_status_display }}</span>
   </div>
-  <div class="muted">{{ other.grade }} класс · {{ other.school }} · ★ {{ other.rating|floatformat:1 }}</div>
+  <div class="muted">{{ other.grade }} класс · {{ other.school }} · рейтинг {{ other.rating|floatformat:1 }}</div>
   <div class="muted">
     {% if incoming %}Просит помощь по:{% else %}Ты просишь помощь по:{% endif %}
     <strong>{{ r.subject }}</strong>{% if r.topic %} · {{ r.topic }}{% endif %}
@@ -16,10 +19,10 @@
   {% endif %}
   {% if r.status == 'done' %}
     {% if r.review_of_me %}
-    <div class="thanks">Тебе поставили ★ {{ r.review_of_me.score }}{% if r.review_of_me.comment %}: «{{ r.review_of_me.comment }}»{% endif %}</div>
+    <div class="thanks">Тебе поставили {{ r.review_of_me.score }} из 5{% if r.review_of_me.comment %}: «{{ r.review_of_me.comment }}»{% endif %}</div>
     {% endif %}
     {% if r.my_review %}
-    <div class="muted">Твоя оценка: ★ {{ r.my_review.score }}</div>
+    <div class="muted">Твоя оценка: {{ r.my_review.score }} из 5</div>
     {% else %}
     <a class="btn" href="{% url 'review_create' r.id %}">Оценить встречу</a>
     {% endif %}

@@ -1,0 +1,13 @@
+<h2>Благодарности и оценки</h2>
+{% for r in reviews %}
+<section class="card">
+  <div class="row">
+    <strong>{{ r.score }} из 5</strong>
+    <span class="muted">{{ r.author.name }}</span>
+  </div>
+  {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+</section>
+{% empty %}
+<p class="muted">Пока нет оценок. Они появятся после проведённых встреч.</p>
+{% endfor %}
+

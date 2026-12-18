@@ -15,7 +15,7 @@
     {% for r in rows %}
     <tr {% if me and r.student.id == me.id %}class="me"{% endif %}>
       <td>{{ r.place }}</td>
-      <td>{{ r.student.name }}</td>
+      <td><a href="{% url 'student_profile' r.student.id %}">{{ r.student.name }}</a></td>
       <td>{{ r.student.school }}</td>
       <td>{{ r.level }}</td>
       <td>{{ r.xp }}</td>
@@ -28,7 +28,7 @@
     <tr><td colspan="6">…</td></tr>
     <tr class="me">
       <td>{{ my_row.place }}</td>
-      <td>{{ my_row.student.name }}</td>
+      <td><a href="{% url 'student_profile' my_row.student.id %}">{{ my_row.student.name }}</a></td>
       <td>{{ my_row.student.school }}</td>
       <td>{{ my_row.level }}</td>
       <td>{{ my_row.xp }}</td>

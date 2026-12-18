@@ -1,8 +1,10 @@
 {% extends "matching/base.html" %}
+{% load static %}
 {% block title %}Вход{% endblock %}
 {% block content %}
 <section class="card">
-  <h2>Вход</h2>
+  <img class="auth-logo" src="{% static 'matching/logo.png' %}" alt="">
+  <h2 style="text-align:center">Вход</h2>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

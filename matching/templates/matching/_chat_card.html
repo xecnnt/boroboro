@@ -1,0 +1,20 @@
+<section class="card">
+  <div class="row" style="align-items:center">
+    <div class="who-row">
+      <div class="avatar sm">{{ c.other.name|first|upper }}</div>
+      <h3><a class="plain" href="{% url 'student_profile' c.other.id %}">{{ c.other.name }}</a></h3>
+    </div>
+    <span class="status {{ c.status }}">{{ c.get_status_display }}</span>
+  </div>
+  <div class="muted">{{ c.subject }}{% if c.topic %} · {{ c.topic }}{% endif %}</div>
+  {% if c.last_text %}
+  <div class="muted">{% if c.last_mine %}Ты: {% endif %}{{ c.last_text|truncatechars:80 }} · {{ c.last_at|date:"d.m H:i" }}</div>
+  {% else %}
+  <div class="muted">Сообщений пока нет.</div>
+  {% endif %}
+  {% if c.status == 'accepted' %}
+  <a class="btn" href="{% url 'chat' c.id %}">Открыть чат</a>
+  {% else %}
+  <a class="btn alt" href="{% url 'chat' c.id %}">История чата</a>
+  {% endif %}
+</section>

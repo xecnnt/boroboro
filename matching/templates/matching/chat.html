@@ -1,9 +1,9 @@
 {% extends "matching/base.html" %}
 {% block title %}Чат{% endblock %}
 {% block content %}
-<p><a href="{% url 'request_list' %}">← К заявкам</a></p>
+<p><a href="{% url 'chat_list' %}">← К чатам</a></p>
 <section class="card">
-  <h2>Чат с {{ other.name }}</h2>
+  <h2>Чат с <a class="plain" href="{% url 'student_profile' other.id %}">{{ other.name }}</a></h2>
   <div class="muted">{{ meeting.subject }}{% if meeting.topic %} · {{ meeting.topic }}{% endif %} · {{ meeting.get_status_display }}</div>
   <div class="muted">Договоритесь о времени и месте. Не передавай в чате пароли и другие личные данные.</div>
 </section>

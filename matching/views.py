@@ -2,7 +2,7 @@ from collections.abc import Iterable
 
 from django.contrib import messages
 from django.contrib.auth import login
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -190,6 +190,35 @@ def _own_student(request: HttpRequest) -> Student | None:
     return None
 
 
+def _progress(student: Student) -> dict[str, object]:
+    metrics = collect_metrics(student)
+    achievements = evaluate(metrics)
+    return {
+        "reviews": Review.objects.filter(target=student).select_related("author")[:5],
+        "achievements": achievements,
+        "earned_count": sum(1 for a in achievements if a.earned),
+        "level": level_info(compute_xp(metrics)),
+    }
+
+
+def student_profile(request: HttpRequest, pk: int) -> HttpResponse:
+    student = get_object_or_404(Student.objects.prefetch_related("skills"), pk=pk)
+    me = get_current_student(request)
+    if me is not None and me.pk == student.pk:
+        return redirect("profile")
+    can_request = bool(me and {s.subject for s in student.can_help} & {s.subject for s in me.need_help})
+    stats = {
+        "helped": MeetingRequest.objects.filter(receiver=student, status=Status.DONE.value).count(),
+        "received": MeetingRequest.objects.filter(sender=student, status=Status.DONE.value).count(),
+    }
+    return render(request, "matching/student_profile.html", {
+        "student": student,
+        "stats": stats,
+        "can_request": can_request,
+        **_progress(student),
+    })
+
+
 def profile(request: HttpRequest) -> HttpResponse:
     me = get_current_student(request)
     if me is None:
@@ -201,18 +230,12 @@ def profile(request: HttpRequest) -> HttpResponse:
         "pending_in": MeetingRequest.objects.filter(receiver=me, status=Status.PENDING.value).count(),
         "pending_out": MeetingRequest.objects.filter(sender=me, status=Status.PENDING.value).count(),
     }
-    reviews = Review.objects.filter(target=me).select_related("author")[:5]
-    metrics = collect_metrics(me)
-    achievements = evaluate(metrics)
     return render(request, "matching/profile.html", {
         "me": me,
         "is_own": _own_student(request) is not None,
         "stats": stats,
-        "reviews": reviews,
-        "achievements": achievements,
-        "earned_count": sum(1 for a in achievements if a.earned),
-        "level": level_info(compute_xp(metrics)),
         "xp_rules": XP_RULES,
+        **_progress(me),
     })
 
 
@@ -280,4 +303,36 @@ def chat(request: HttpRequest, pk: int) -> HttpResponse:
         "can_send": can_send,
         "form": form,
         "chat_messages": meeting.chat_messages.select_related("author"),
+    })
+
+
+def chat_list(request: HttpRequest) -> HttpResponse:
+    me = get_current_student(request)
+    if me is None:
+        messages.error(request, "Войди или выбери демо-профиль, чтобы открыть чаты.")
+        return redirect("home")
+
+    last = ChatMessage.objects.filter(meeting=OuterRef("pk")).order_by("-created_at", "-id")
+    meetings = (
+        MeetingRequest.objects
+        .filter(Q(sender=me) | Q(receiver=me), status__in=[Status.ACCEPTED.value, Status.DONE.value])
+        .select_related("sender", "receiver")
+        .annotate(
+            last_text=Subquery(last.values("text")[:1]),
+            last_at=Subquery(last.values("created_at")[:1]),
+            last_author_id=Subquery(last.values("author_id")[:1]),
+        )
+    )
+
+    chats = []
+    for meeting in meetings:
+        setattr(meeting, "other", meeting.receiver if meeting.sender_id == me.pk else meeting.sender)
+        setattr(meeting, "last_mine", meeting.last_author_id == me.pk)
+        setattr(meeting, "activity", meeting.last_at or meeting.created_at)
+        chats.append(meeting)
+    chats.sort(key=lambda m: m.activity, reverse=True)
+
+    return render(request, "matching/chats.html", {
+        "active": [m for m in chats if m.status == Status.ACCEPTED.value],
+        "finished": [m for m in chats if m.status == Status.DONE.value],
     })

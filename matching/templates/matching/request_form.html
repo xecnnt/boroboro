@@ -4,7 +4,7 @@
 <p><a href="{% url 'home' %}">← На главную</a></p>
 <section class="card">
   <h2>Заявка для {{ receiver.name }}</h2>
-  <div class="muted">{{ receiver.grade }} класс · {{ receiver.school }} · ★ {{ receiver.rating|floatformat:1 }}</div>
+  <div class="muted">{{ receiver.grade }} класс · {{ receiver.school }} · рейтинг {{ receiver.rating|floatformat:1 }}</div>
   <div class="muted">{{ receiver.format }} · {{ receiver.available_days }}</div>
 </section>
 <section class="card">

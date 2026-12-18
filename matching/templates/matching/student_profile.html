@@ -1,0 +1,29 @@
+{% extends "matching/base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<p><a href="javascript:history.back()">← Назад</a></p>
+{% include "matching/_profile_card.html" with s=student show_topics=True %}
+{% if can_request %}
+<section class="card"><a class="btn" href="{% url 'request_create' student.id %}">Предложить встречу</a></section>
+{% endif %}
+
+<section class="card">
+  <div class="row">
+    <h2>Уровень {{ level.number }}</h2>
+    <span class="muted">{{ level.xp }} XP</span>
+  </div>
+  <div class="bar"><div style="width: {{ level.percent }}%"></div></div>
+  <div class="muted">
+    {% if level.is_max %}Достигнут максимальный уровень{% else %}До уровня {{ level.number|add:1 }}: {{ level.to_next }} XP{% endif %}
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><b>{{ stats.helped }}</b>Провёл консультаций</div>
+  <div class="stat"><b>{{ stats.received }}</b>Получил помощь</div>
+</div>
+
+{% include "matching/_achievements.html" %}
+
+{% include "matching/_reviews.html" %}
+{% endblock %}

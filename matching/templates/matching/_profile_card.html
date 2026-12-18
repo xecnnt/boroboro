@@ -1,0 +1,28 @@
+<section class="hero">
+  <div class="avatar">{{ s.name|first|upper }}</div>
+  <div class="hero-body">
+    <div class="hero-name">{{ s.name }}</div>
+    <div class="hero-sub">{{ s.grade }} класс · {{ s.school }}</div>
+  </div>
+  <div class="hero-rate">{{ s.rating|floatformat:1 }}<small>рейтинг{% if s.rating_count %} · оценок: {{ s.rating_count }}{% endif %}</small></div>
+</section>
+<section class="card">
+  <div class="sect-title">Могу помочь</div>
+  <div class="chips">
+    {% for k in s.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
+  </div>
+</section>
+<section class="card">
+  <div class="sect-title">Нужна помощь</div>
+  <div class="chips">
+    {% for k in s.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
+  </div>
+</section>
+<section class="card">
+  <div class="sect-title">Формат</div>
+  <div class="fmt">
+    <div class="{% if s.format == 'очно' or s.format == 'очно / онлайн' %}on{% endif %}">Очно</div>
+    <div class="{% if s.format == 'онлайн' or s.format == 'очно / онлайн' %}on{% endif %}">Онлайн</div>
+  </div>
+  <div class="muted" style="margin-top:8px">Удобное время: {{ s.available_days }}</div>
+</section>

@@ -68,10 +68,13 @@
     .msg { background:var(--can-bg); color:var(--can-text); padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:14px; }
     .msg.error { background:var(--need-bg); color:var(--need-text); }
     .badge { display:inline-block; min-width:18px; padding:0 6px; border-radius:999px; background:#d32f2f; color:#fff; font-size:12px; line-height:18px; }
+<<<<<<< HEAD
     .thanks { background:var(--can-bg); color:var(--can-text); padding:8px 12px; border-radius:8px; margin:8px 0; font-size:14px; }
     .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
     .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; font-size:14px; color:var(--muted); }
     .stat b { display:block; font-size:24px; color:var(--text); }
+=======
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     .status { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; background:var(--line); color:var(--text); }
     .status.pending { background:var(--warn); border:1px solid var(--warn-line); }
     .status.accepted { background:var(--can-bg); color:var(--can-text); }
@@ -86,7 +89,11 @@
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Переключить тему"></button>
       <span class="auth">
         {% if user.is_authenticated %}
+<<<<<<< HEAD
           <a href="{% url 'profile' %}">{{ user.username }}</a>
+=======
+          {{ user.username }}
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Выйти</button></form>
         {% else %}
           <a href="{% url 'login' %}">Войти</a>
@@ -109,7 +116,11 @@
     <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
     <a href="{% url 'student_list' %}" class="{% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">Ученики</a>
     <a href="{% url 'request_list' %}" class="{% if request.resolver_match.url_name == 'request_list' %}active{% endif %}">Заявки{% if pending_count %} <b class="badge">{{ pending_count }}</b>{% endif %}</a>
+<<<<<<< HEAD
     <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">Кабинет</a>
+=======
+    <span>Награды</span>
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
   </nav>
   <script>
     (function () {

@@ -57,6 +57,10 @@ class Skill(models.Model):
 
 
 class MeetingRequest(models.Model):
+<<<<<<< HEAD
+=======
+
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     class Status(models.TextChoices):
         PENDING = "pending", "Ожидает ответа"
         ACCEPTED = "accepted", "Принята"
@@ -76,6 +80,7 @@ class MeetingRequest(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+<<<<<<< HEAD
     def __str__(self) -> str:
         return f"{self.sender} -> {self.receiver}: {self.subject} ({self.get_status_display()})"
 
@@ -96,3 +101,7 @@ class Review(models.Model):
 
     def __str__(self) -> str:
         return f"{self.author} -> {self.target}: {self.score}"
+=======
+    def __str__(self):
+        return f"{self.sender} -> {self.receiver}: {self.subject} ({self.get_status_display()})"
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8

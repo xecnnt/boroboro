@@ -14,6 +14,9 @@ urlpatterns = [
     path("students/<int:pk>/matches/", views.student_matches, name="student_matches"),
     path("requests/", views.request_list, name="request_list"),
     path("requests/new/<int:pk>/", views.request_create, name="request_create"),
+<<<<<<< HEAD
     path("requests/<int:pk>/review/", views.review_create, name="review_create"),
+=======
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     path("requests/<int:pk>/<str:action>/", views.request_action, name="request_action"),
 ]

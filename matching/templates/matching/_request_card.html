@@ -3,7 +3,11 @@
     <h3>{{ other.name }}</h3>
     <span class="status {{ r.status }}">{{ r.get_status_display }}</span>
   </div>
+<<<<<<< HEAD
   <div class="muted">{{ other.grade }} класс · {{ other.school }} · ★ {{ other.rating|floatformat:1 }}</div>
+=======
+  <div class="muted">{{ other.grade }} класс · {{ other.school }} · ★ {{ other.rating }}</div>
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
   <div class="muted">
     {% if incoming %}Просит помощь по:{% else %}Ты просишь помощь по:{% endif %}
     <strong>{{ r.subject }}</strong>{% if r.topic %} · {{ r.topic }}{% endif %}
@@ -14,6 +18,7 @@
   <div class="muted">{{ other.format }} · {{ other.available_days }}</div>
   <div class="safe">Очную встречу проводите в школе или в публичном месте и сообщите о ней родителям или педагогам.</div>
   {% endif %}
+<<<<<<< HEAD
   {% if r.status == 'done' %}
     {% if r.review_of_me %}
     <div class="thanks">Тебе поставили ★ {{ r.review_of_me.score }}{% if r.review_of_me.comment %}: «{{ r.review_of_me.comment }}»{% endif %}</div>
@@ -24,6 +29,8 @@
     <a class="btn" href="{% url 'review_create' r.id %}">Оценить встречу</a>
     {% endif %}
   {% endif %}
+=======
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
   <div class="actions">
     {% if r.status == 'pending' %}
       {% if incoming %}

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from collections.abc import Iterable
 
 from django.contrib import messages
@@ -18,6 +19,30 @@ TOP_N: int = 5
 Status = MeetingRequest.Status
 
 TRANSITIONS: dict[str, tuple[set[str], str, set[str], str]] = {
+    "accept": ({Status.PENDING.value}, Status.ACCEPTED.value, {"receiver"}, "Заявка принята."),
+    "decline": ({Status.PENDING.value}, Status.DECLINED.value, {"receiver"}, "Заявка отклонена."),
+    "cancel": ({Status.PENDING.value, Status.ACCEPTED.value}, Status.CANCELLED.value, {"sender"}, "Заявка отменена."),
+    "done": ({Status.ACCEPTED.value}, Status.DONE.value, {"sender", "receiver"}, "Встреча отмечена как проведённая."),
+}
+=======
+from django.contrib import messages
+from django.contrib.auth import login
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .current import SESSION_KEY, get_current_student
+from .forms import MeetingRequestForm, RegisterForm
+from .models import MeetingRequest, Student
+from .services import find_matches
+
+TOP_N = 5
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
+
+Status = MeetingRequest.Status
+
+TRANSITIONS = {
     "accept": ({Status.PENDING.value}, Status.ACCEPTED.value, {"receiver"}, "Заявка принята."),
     "decline": ({Status.PENDING.value}, Status.DECLINED.value, {"receiver"}, "Заявка отклонена."),
     "cancel": ({Status.PENDING.value, Status.ACCEPTED.value}, Status.CANCELLED.value, {"sender"}, "Заявка отменена."),
@@ -74,7 +99,11 @@ def student_matches(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, "matching/student_matches.html", {"seeker": seeker, "matches": matches})
 
 
+<<<<<<< HEAD
 def request_create(request: HttpRequest, pk: int) -> HttpResponse:
+=======
+def request_create(request, pk):
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         messages.error(request, "Войди или выбери демо-профиль, чтобы отправлять заявки.")
@@ -113,6 +142,7 @@ def request_create(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, "matching/request_form.html", {"form": form, "receiver": receiver})
 
 
+<<<<<<< HEAD
 def _with_reviews(meetings: Iterable[MeetingRequest], me: Student) -> list[MeetingRequest]:
     result = list(meetings)
     for meeting in result:
@@ -123,10 +153,14 @@ def _with_reviews(meetings: Iterable[MeetingRequest], me: Student) -> list[Meeti
 
 
 def request_list(request: HttpRequest) -> HttpResponse:
+=======
+def request_list(request):
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         messages.error(request, "Войди или выбери демо-профиль, чтобы увидеть заявки.")
         return redirect("home")
+<<<<<<< HEAD
     base = MeetingRequest.objects.select_related("sender", "receiver").prefetch_related("reviews")
     return render(request, "matching/requests.html", {
         "incoming": _with_reviews(base.filter(receiver=me), me),
@@ -159,6 +193,17 @@ def review_create(request: HttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def request_action(request: HttpRequest, pk: int, action: str) -> HttpResponse:
+=======
+    base = MeetingRequest.objects.select_related("sender", "receiver")
+    return render(request, "matching/requests.html", {
+        "incoming": base.filter(receiver=me),
+        "outgoing": base.filter(sender=me),
+    })
+
+
+@require_POST
+def request_action(request, pk, action):
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8
     me = get_current_student(request)
     if me is None:
         return redirect("home")
@@ -176,6 +221,7 @@ def request_action(request: HttpRequest, pk: int, action: str) -> HttpResponse:
     else:
         messages.error(request, "Это действие сейчас недоступно.")
     return redirect("request_list")
+<<<<<<< HEAD
 
 
 def _own_student(request: HttpRequest) -> Student | None:
@@ -216,3 +262,5 @@ def profile_edit(request: HttpRequest) -> HttpResponse:
         messages.success(request, "Профиль обновлён.")
         return redirect("profile")
     return render(request, "matching/profile_edit.html", {"form": form})
+=======
+>>>>>>> b10506a4fe9e640b4f175661fbbb652a8dd86ba8

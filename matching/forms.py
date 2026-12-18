@@ -3,8 +3,8 @@ from collections.abc import Iterable
 from typing import Any
 
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import AbstractUser, User
 from django.db import transaction
 from django.db.models import Max
 
@@ -98,12 +98,20 @@ class ProfileForm(forms.Form):
 
 
 class RegisterForm(UserCreationForm):
+    email = forms.EmailField(label="Почта")
+
     class Meta(UserCreationForm.Meta):
-        fields = ("username",)
+        fields = ("username", "email")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.fields.update(copy.deepcopy(ProfileForm.base_fields))
+
+    def clean_email(self) -> str:
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Эта почта уже зарегистрирована.")
+        return email
 
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
@@ -112,11 +120,21 @@ class RegisterForm(UserCreationForm):
 
     def save(self, commit: bool = True) -> AbstractUser:
         with transaction.atomic():
-            user = super().save(commit=True)
+            user = super().save(commit=False)
+            user.email = self.cleaned_data["email"]
+            user.is_active = False
+            user.save()
             next_id = (Student.objects.aggregate(m=Max("id"))["m"] or 0) + 1
             student = Student(id=next_id, user=user, rating=DEFAULT_RATING)
             apply_profile(student, self.cleaned_data)
         return user
+
+
+class LoginForm(AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "inactive": "Почта не подтверждена. Перейдите по ссылке из письма.",
+    }
 
 
 class MeetingRequestForm(forms.Form):

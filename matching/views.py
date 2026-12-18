@@ -1,10 +1,15 @@
 from collections.abc import Iterable
 
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.db.models import OuterRef, Q, Subquery
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
 from .achievements import evaluate
@@ -56,15 +61,58 @@ def home(request: HttpRequest) -> HttpResponse:
     })
 
 
+def _send_verification_email(request: HttpRequest, user) -> None:
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    link = request.build_absolute_uri(reverse("activate", args=[uid, token]))
+    send_mail(
+        subject="PeerUp: подтверждение почты",
+        message=(
+            f"Привет, {user.username}!\n\n"
+            f"Чтобы завершить регистрацию, перейди по ссылке:\n{link}\n\n"
+            "Если это был не ты, просто проигнорируй письмо."
+        ),
+        from_email=None,
+        recipient_list=[user.email],
+    )
+
+
 def register(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("home")
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user)
-        return redirect("home")
+        _send_verification_email(request, user)
+        request.session["verify_email"] = user.email
+        return redirect("verify_sent")
     return render(request, "matching/register.html", {"form": form})
+
+
+def verify_sent(request: HttpRequest) -> HttpResponse:
+    email = request.session.get("verify_email")
+    if not email:
+        return redirect("login")
+    return render(request, "matching/verify_sent.html", {"email": email})
+
+
+def activate(request: HttpRequest, uidb64: str, token: str) -> HttpResponse:
+    User = get_user_model()
+    try:
+        user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.is_active:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+        request.session.pop("verify_email", None)
+        messages.success(request, "Почта подтверждена. Теперь можно войти.")
+        return redirect("login")
+
+    messages.error(request, "Ссылка недействительна или устарела.")
+    return redirect("login")
 
 
 def student_list(request: HttpRequest) -> HttpResponse:

@@ -1,0 +1,10 @@
+{% extends "matching/base.html" %}
+{% block title %}Подтвердите почту{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 style="text-align:center">Проверьте почту</h2>
+  <p>Мы отправили письмо на <b>{{ email }}</b>. Перейдите по ссылке из письма, чтобы активировать аккаунт.</p>
+  <p class="muted">Не пришло? Загляните в «Спам». Ссылка действует 3 дня.</p>
+  <a class="btn alt" href="{% url 'login' %}">К входу</a>
+</section>
+{% endblock %}

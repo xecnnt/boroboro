@@ -1,10 +1,12 @@
 from collections.abc import Iterable
 
 from django.contrib import messages
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
-from django.db.models import OuterRef, Q, Subquery
+from django.db import transaction
+from django.db.models import Max, OuterRef, Q, Subquery
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,10 +15,12 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
 from .achievements import evaluate
-from .current import SESSION_KEY, get_current_student
+from .current import get_current_student
 from .leaderboard import build_top
 from .levels import XP_RULES, compute_xp, level_info
-from .forms import ChatForm, MeetingRequestForm, ProfileForm, RegisterForm, ReviewForm, profile_initial
+from .forms import (
+    DEFAULT_RATING, ChatForm, MeetingRequestForm, ProfileForm, RegisterForm, ReviewForm, profile_initial,
+)
 from .metrics import collect_all_xp, collect_metrics
 from .models import ChatMessage, MeetingRequest, Review, Student
 from .reviews import submit_review
@@ -36,29 +40,12 @@ TRANSITIONS: dict[str, tuple[set[str], str, set[str], str]] = {
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    students = Student.objects.prefetch_related("skills")
-
-    if request.method == "POST":
-        raw = request.POST.get("student_id", "")
-        if raw.isdigit() and Student.objects.filter(pk=int(raw), user__isnull=True).exists():
-            request.session[SESSION_KEY] = int(raw)
-        else:
-            request.session.pop(SESSION_KEY, None)
-        return redirect("home")
-
-    seeker = get_current_student(request)
-    is_own = bool(seeker and request.user.is_authenticated and seeker.user_id == request.user.pk)
-
+    seeker = get_current_student(request) if request.user.is_authenticated else None
     matches = []
     if seeker:
+        students = Student.objects.prefetch_related("skills")
         matches = find_matches(seeker, students.exclude(pk=seeker.pk))[:TOP_N]
-
-    return render(request, "matching/home.html", {
-        "students": students.filter(user__isnull=True),
-        "seeker": seeker,
-        "is_own": is_own,
-        "matches": matches,
-    })
+    return render(request, "matching/home.html", {"seeker": seeker, "matches": matches})
 
 
 def _send_verification_email(request: HttpRequest, user) -> None:
@@ -114,11 +101,37 @@ def activate(request: HttpRequest, uidb64: str, token: str) -> HttpResponse:
             user.is_active = True
             user.save(update_fields=["is_active"])
         request.session.pop("verify_email", None)
-        messages.success(request, "Почта подтверждена. Теперь можно войти.")
-        return redirect("login")
+        login(request, user)
+        messages.success(request, "Почта подтверждена. Теперь расскажи о себе.")
+        return redirect("profile_setup")
 
+    if request.user.is_authenticated:
+        return redirect("home")
     messages.error(request, "Ссылка недействительна или устарела.")
     return redirect("login")
+
+
+@login_required
+def profile_setup(request: HttpRequest) -> HttpResponse:
+    if Student.objects.filter(user=request.user).exists():
+        return redirect("home")
+    form = ProfileForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            next_id = (Student.objects.aggregate(m=Max("id"))["m"] or 0) + 1
+            student = Student(id=next_id, user=request.user, rating=DEFAULT_RATING)
+            form.save(student)
+        messages.success(request, "Профиль создан. Добро пожаловать!")
+        return redirect("home")
+    return render(request, "matching/profile_setup.html", {"form": form})
+
+
+def my_matches(request: HttpRequest) -> HttpResponse:
+    me = get_current_student(request)
+    if me is None:
+        messages.error(request, "Войди, чтобы подобрать напарников.")
+        return redirect("home")
+    return redirect("student_matches", pk=me.pk)
 
 
 def student_list(request: HttpRequest) -> HttpResponse:
@@ -136,7 +149,7 @@ def student_matches(request: HttpRequest, pk: int) -> HttpResponse:
 def request_create(request: HttpRequest, pk: int) -> HttpResponse:
     me = get_current_student(request)
     if me is None:
-        messages.error(request, "Войди или выбери демо-профиль, чтобы отправлять заявки.")
+        messages.error(request, "Войди, чтобы отправлять заявки.")
         return redirect("home")
 
     receiver = get_object_or_404(Student, pk=pk)
@@ -184,7 +197,7 @@ def _with_reviews(meetings: Iterable[MeetingRequest], me: Student) -> list[Meeti
 def request_list(request: HttpRequest) -> HttpResponse:
     me = get_current_student(request)
     if me is None:
-        messages.error(request, "Войди или выбери демо-профиль, чтобы увидеть заявки.")
+        messages.error(request, "Войди, чтобы увидеть заявки.")
         return redirect("home")
     base = MeetingRequest.objects.select_related("sender", "receiver").prefetch_related("reviews")
     return render(request, "matching/requests.html", {
@@ -276,7 +289,7 @@ def student_profile(request: HttpRequest, pk: int) -> HttpResponse:
 def profile(request: HttpRequest) -> HttpResponse:
     me = get_current_student(request)
     if me is None:
-        messages.error(request, "Войди или выбери демо-профиль, чтобы открыть кабинет.")
+        messages.error(request, "Войди, чтобы открыть кабинет.")
         return redirect("home")
     stats = {
         "helped": MeetingRequest.objects.filter(receiver=me, status=Status.DONE.value).count(),
@@ -363,7 +376,7 @@ def chat(request: HttpRequest, pk: int) -> HttpResponse:
 def chat_list(request: HttpRequest) -> HttpResponse:
     me = get_current_student(request)
     if me is None:
-        messages.error(request, "Войди или выбери демо-профиль, чтобы открыть чаты.")
+        messages.error(request, "Войди, чтобы открыть чаты.")
         return redirect("home")
 
     last = ChatMessage.objects.filter(meeting=OuterRef("pk")).order_by("-created_at", "-id")

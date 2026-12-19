@@ -1,71 +1,55 @@
 {% extends "matching/base.html" %}
 {% load static %}
+{% block header %}{% if user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
+{% block nav %}{% if user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
+{% block safe %}{% if user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
 
 {% if not user.is_authenticated %}
-<section class="card welcome">
-  <img src="{% static 'matching/logo.png' %}" alt="PeerUp">
-  <h1>Добро пожаловать!</h1>
-  <p class="muted">Помогай другим по своим предметам и получай помощь там, где сложно.</p>
-  <a class="btn" href="{% url 'register' %}">Зарегистрироваться</a>
-  <a class="btn sec" href="{% url 'login' %}">Вход</a>
+<section class="welcome-screen">
+  <div class="logo-wrap">
+    <img src="{% static 'matching/logo21.png' %}" alt="Школа 21">
+    <p class="muted">Помогай другим по своим предметам и получай помощь там, где сложно.</p>
+  </div>
+  <div class="buttons">
+    <a class="btn" style="width:100%" href="{% url 'register' %}">Регистрация</a>
+    <a class="btn sec" style="width:100%" href="{% url 'login' %}">Вход</a>
+  </div>
 </section>
-{% endif %}
 
-{% if not is_own %}
-<section class="card">
-  <h2>Демо: посмотреть как ученик из базы</h2>
-  <form method="post">
-    {% csrf_token %}
-    <select name="student_id" onchange="this.form.submit()">
-      <option value="">— выбери профиль —</option>
-      {% for s in students %}
-      <option value="{{ s.id }}" {% if seeker and seeker.id == s.id %}selected{% endif %}>{{ s.name }}, {{ s.grade }} кл., {{ s.school }}</option>
-      {% endfor %}
-    </select>
-    <noscript><button type="submit">Выбрать</button></noscript>
-  </form>
-</section>
-{% endif %}
+{% elif seeker %}
+<div class="menu">
+  <a class="tile primary" href="{% url 'my_matches' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Подбор напарников</span>
+  </a>
+  <a class="tile" href="{% url 'request_list' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+    <span>Заявки{% if pending_count %} <b class="badge">{{ pending_count }}</b>{% endif %}</span>
+  </a>
+  <a class="tile" href="{% url 'chat_list' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/></svg>
+    <span>Чаты</span>
+  </a>
+  <a class="tile" href="{% url 'leaderboard' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+    <span>Мировой топ</span>
+  </a>
+</div>
 
-{% if seeker %}
 {% include "matching/_profile_card.html" with s=seeker show_topics=False %}
 
 <h2>Подходящие напарники</h2>
 {% for m in matches %}
-<section class="card">
-  <div class="row" style="align-items:center">
-    <div class="who-row">
-      <div class="avatar">{{ m.student.name|first|upper }}</div>
-      <div>
-        <h3><a class="plain" href="{% url 'student_profile' m.student.id %}">{{ m.student.name }}</a></h3>
-        <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · рейтинг {{ m.student.rating|floatformat:1 }}</div>
-      </div>
-    </div>
-    <div class="scorebox"><b>{{ m.score }}</b><small>Балл</small></div>
-  </div>
-  <div class="bar"><div style="width: {{ m.score }}%"></div></div>
-  <div class="muted">{{ m.student.format }} · {{ m.student.available_days }}</div>
-  <div class="chips">
-    <span class="muted">Поможет тебе:</span>
-    {% for subj in m.they_help %}<span class="chip can">{{ subj }}</span>{% endfor %}
-  </div>
-  {% if m.you_help %}
-  <div class="chips">
-    <span class="muted">Ты поможешь ему:</span>
-    {% for subj in m.you_help %}<span class="chip need">{{ subj }}</span>{% endfor %}
-  </div>
-  {% endif %}
-  <a class="btn" href="{% url 'request_create' m.student.id %}">Предложить встречу</a>
-</section>
+  {% include "matching/_match_card.html" %}
 {% empty %}
 <p class="muted">Подходящих напарников не найдено.</p>
 {% endfor %}
 
-<p><a href="{% url 'student_matches' seeker.id %}">Показать всех подходящих напарников →</a></p>
+<p><a href="{% url 'my_matches' %}">Показать всех подходящих напарников →</a></p>
 
 {% else %}
-<p class="muted">Войди или выбери демо-профиль, и мы подберём напарников для взаимного обучения.</p>
+<p class="muted">Для этого аккаунта пока нет профиля ученика.</p>
 {% endif %}
 
 {% endblock %}

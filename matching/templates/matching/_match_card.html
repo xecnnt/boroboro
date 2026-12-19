@@ -1,0 +1,25 @@
+<section class="card">
+  <div class="row" style="align-items:center">
+    <div class="who-row">
+      <div class="avatar">{{ m.student.name|first|upper }}</div>
+      <div>
+        <h3><a class="plain" href="{% url 'student_profile' m.student.id %}">{{ m.student.name }}</a></h3>
+        <div class="muted">{{ m.student.grade }} класс · {{ m.student.school }} · рейтинг {{ m.student.rating|floatformat:1 }}</div>
+      </div>
+    </div>
+    <div class="scorebox"><b>{{ m.score }}</b><small>Балл</small></div>
+  </div>
+  <div class="bar"><div style="width: {{ m.score }}%"></div></div>
+  <div class="muted">{{ m.student.format }} · {{ m.student.available_days }}</div>
+  <div class="chips">
+    <span class="muted">Поможет тебе:</span>
+    {% for subj in m.they_help %}<span class="chip can">{{ subj }}</span>{% endfor %}
+  </div>
+  {% if m.you_help %}
+  <div class="chips">
+    <span class="muted">Ты поможешь ему:</span>
+    {% for subj in m.you_help %}<span class="chip need">{{ subj }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <a class="btn" href="{% url 'request_create' m.student.id %}">Предложить встречу</a>
+</section>

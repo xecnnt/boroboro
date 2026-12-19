@@ -1,0 +1,23 @@
+{% extends "matching/base.html" %}
+{% load static %}
+{% block title %}Расскажи о себе{% endblock %}
+{% block header %}
+<header class="top"><a class="brand" href="{% url 'home' %}"><img src="{% static 'matching/logo.png' %}" alt=""><span>PeerUp</span></a></header>
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block safe %}{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Расскажи о себе</h1>
+  <p class="muted">Почта подтверждена. Заполни профиль, чтобы мы подобрали напарников.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+  </form>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="alt">Выйти</button>
+  </form>
+</section>
+{% endblock %}

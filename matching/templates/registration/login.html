@@ -1,16 +1,21 @@
 {% extends "matching/base.html" %}
 {% load static %}
 {% block title %}Вход{% endblock %}
+{% block header %}
+<header class="top"><a class="brand" href="{% url 'home' %}"><img src="{% static 'matching/logo.png' %}" alt=""><span>PeerUp</span></a></header>
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block safe %}{% endblock %}
 {% block content %}
-<section class="card">
-  <img class="auth-logo" src="{% static 'matching/logo.png' %}" alt="">
-  <h2 style="text-align:center">Вход</h2>
+<section class="auth">
+  <h1>Вход</h1>
+  <p class="muted">Чтобы начать совместное обучение</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Войти</button>
+    <button type="submit" class="white">Войти</button>
   </form>
-  <p class="muted">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+  <p class="muted" style="margin-top:16px">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
 </section>
 {% endblock %}

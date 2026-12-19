@@ -1,10 +1,16 @@
 {% extends "matching/base.html" %}
+{% load static %}
 {% block title %}Подтвердите почту{% endblock %}
+{% block header %}
+<header class="top"><a class="brand" href="{% url 'home' %}"><img src="{% static 'matching/logo.png' %}" alt=""><span>PeerUp</span></a></header>
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block safe %}{% endblock %}
 {% block content %}
-<section class="card">
-  <h2 style="text-align:center">Проверьте почту</h2>
-  <p>Мы отправили письмо на <b>{{ email }}</b>. Перейдите по ссылке из письма, чтобы активировать аккаунт.</p>
+<section class="auth">
+  <h1>Проверьте почту</h1>
+  <p class="muted">Мы отправили письмо на <b style="color:var(--text)">{{ email }}</b>. Перейдите по ссылке из письма, чтобы активировать аккаунт.</p>
   <p class="muted">Не пришло? Загляните в «Спам». Ссылка действует 3 дня.</p>
-  <a class="btn alt" href="{% url 'login' %}">К входу</a>
+  <a class="btn" style="width:100%" href="{% url 'login' %}">К входу</a>
 </section>
 {% endblock %}

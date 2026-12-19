@@ -1,34 +1,16 @@
 {% extends "matching/base.html" %}
-{% block title %}Напарники для {{ seeker.name }}{% endblock %}
+{% block title %}Подбор напарников{% endblock %}
 {% block content %}
 <p><a href="{% url 'home' %}">← На главную</a></p>
-<h2>Напарники для: {{ seeker.name }}</h2>
+<h2>Подбор напарников</h2>
 <p class="muted">
-  {{ seeker.grade }} класс, {{ seeker.school }}, {{ seeker.format }}, рейтинг {{ seeker.rating|floatformat:1 }}<br>
+  Для: {{ seeker.name }}, {{ seeker.grade }} класс, {{ seeker.format }}<br>
   Может помочь: {% for k in seeker.can_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}<br>
   Ищет помощь: {% for k in seeker.need_help %}{{ k.subject }}{% if not forloop.last %}, {% endif %}{% endfor %}
 </p>
-<div class="scroll">
-  <table>
-    <tr>
-      <th>Баллы</th><th>Имя</th><th>Класс</th><th>Школа</th><th>Формат</th>
-      <th>Рейтинг</th><th>Поможет тебе</th><th>Ты поможешь ему</th><th>Удобное время</th>
-    </tr>
-    {% for m in matches %}
-    <tr>
-      <td>{{ m.score }}</td>
-      <td><a href="{% url 'student_profile' m.student.id %}">{{ m.student.name }}</a></td>
-      <td>{{ m.student.grade }}</td>
-      <td>{{ m.student.school }}</td>
-      <td>{{ m.student.format }}</td>
-      <td>{{ m.student.rating|floatformat:1 }}</td>
-      <td>{{ m.they_help|join:", " }}</td>
-      <td>{{ m.you_help|join:", "|default:"—" }}</td>
-      <td>{{ m.student.available_days }}</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="9">Подходящих напарников не найдено.</td></tr>
-    {% endfor %}
-  </table>
-</div>
+{% for m in matches %}
+  {% include "matching/_match_card.html" %}
+{% empty %}
+<p class="muted">Подходящих напарников не найдено.</p>
+{% endfor %}
 {% endblock %}

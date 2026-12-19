@@ -6,18 +6,20 @@
   </div>
   <div class="hero-rate">{{ s.rating|floatformat:1 }}<small>рейтинг{% if s.rating_count %} · оценок: {{ s.rating_count }}{% endif %}</small></div>
 </section>
-<section class="card">
-  <div class="sect-title">Могу помочь</div>
-  <div class="chips">
-    {% for k in s.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
-  </div>
-</section>
-<section class="card">
-  <div class="sect-title">Нужна помощь</div>
-  <div class="chips">
-    {% for k in s.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
-  </div>
-</section>
+<div class="grid2">
+  <section class="card">
+    <div class="sect-title">Могу помочь</div>
+    <div class="chips">
+      {% for k in s.can_help %}<span class="chip can" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="sect-title">Нужна помощь</div>
+    <div class="chips">
+      {% for k in s.need_help %}<span class="chip need" title="{{ k.topic }}">{{ k.subject }}{% if show_topics and k.topic %}: {{ k.topic }}{% endif %}</span>{% empty %}<span class="muted">Пока ничего не указано</span>{% endfor %}
+    </div>
+  </section>
+</div>
 <section class="card">
   <div class="sect-title">Формат</div>
   <div class="fmt">
